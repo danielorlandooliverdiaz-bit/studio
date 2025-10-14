@@ -11,6 +11,8 @@ import {
   SheetContent,
   SheetTrigger,
   SheetClose,
+  SheetHeader,
+  SheetTitle,
 } from "@/components/ui/sheet";
 import * as React from "react";
 import { KerktLogo } from "../KerktLogo";
@@ -76,11 +78,11 @@ export function SiteHeader() {
                 <span className="sr-only">Toggle Menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="bg-background/95 backdrop-blur">
-               <div className="flex flex-col space-y-1.5 text-center sm:text-left p-6">
-                 <h2 className="text-lg font-semibold text-foreground">Navigation Menu</h2>
-               </div>
-              <div className="flex flex-col h-full px-6 pb-6">
+            <SheetContent side="left" className="bg-background/95 backdrop-blur p-0">
+              <SheetHeader className="p-6 pb-0">
+                <SheetTitle>Navigation Menu</SheetTitle>
+              </SheetHeader>
+              <div className="flex flex-col h-full p-6">
                 <Link
                   href="/"
                   className="mb-8 flex items-center space-x-2 font-headline"
