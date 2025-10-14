@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Newspaper, Send, UserCog, Menu, FileText, Briefcase } from "lucide-react";
+import { Home, Newspaper, Send, UserCog, Menu, FileText, Briefcase, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { ThemeToggle } from "../theme-toggle";
@@ -31,7 +31,7 @@ const navLinks = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
-  const { userRole } = useApp();
+  const { userRole, logout } = useApp();
 
 
   return (
@@ -70,6 +70,10 @@ export function SiteHeader() {
                 </Link>
               </Button>
             )}
+            <Button variant="ghost" size="icon" onClick={logout}>
+                <LogOut className="h-5 w-5" />
+                <span className="sr-only">Logout</span>
+            </Button>
           </div>
           <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
             <SheetTrigger asChild className="md:hidden">
@@ -80,17 +84,18 @@ export function SiteHeader() {
             </SheetTrigger>
             <SheetContent side="left" className="bg-background/95 backdrop-blur p-0">
               <SheetHeader className="p-6 pb-0">
-                <SheetTitle>Navigation Menu</SheetTitle>
+                <SheetTitle>
+                    <Link
+                    href="/"
+                    className="flex items-center space-x-2 font-headline"
+                    onClick={() => setIsSheetOpen(false)}
+                    >
+                    <KerktLogo className="h-6 w-6 text-primary" />
+                    <span className="font-bold text-glow">Kerkt</span>
+                    </Link>
+                </SheetTitle>
               </SheetHeader>
-              <div className="flex flex-col h-full p-6">
-                <Link
-                  href="/"
-                  className="mb-8 flex items-center space-x-2 font-headline"
-                  onClick={() => setIsSheetOpen(false)}
-                >
-                  <KerktLogo className="h-6 w-6 text-primary" />
-                  <span className="font-bold text-glow">Kerkt</span>
-                </Link>
+              <div className="flex flex-col h-full p-6 pt-4">
                 <nav className="flex flex-col space-y-4">
                   {navLinks.map((link) => (
                     <SheetClose key={link.href} asChild>
@@ -114,13 +119,22 @@ export function SiteHeader() {
                     <div className="flex items-center space-x-2">
                         <ThemeToggle />
                         {userRole === 'admin' && (
-                        <Button variant="ghost" size="icon" asChild>
-                            <Link href="/admin" onClick={() => setIsSheetOpen(false)}>
-                                <UserCog className="h-5 w-5" />
-                                <span className="sr-only">Admin Panel</span>
-                            </Link>
-                        </Button>
+                          <SheetClose asChild>
+                            <Button variant="ghost" size="icon" asChild>
+                                <Link href="/admin" onClick={() => setIsSheetOpen(false)}>
+                                    <UserCog className="h-5 w-5" />
+                                    <span className="sr-only">Admin Panel</span>
+                                </Link>
+                            </Button>
+                          </SheetClose>
                         )}
+                        <Button variant="ghost" size="icon" onClick={() => {
+                            logout();
+                            setIsSheetOpen(false);
+                        }}>
+                            <LogOut className="h-5 w-5" />
+                            <span className="sr-only">Logout</span>
+                        </Button>
                     </div>
                 </div>
               </div>
