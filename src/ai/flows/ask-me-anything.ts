@@ -12,7 +12,7 @@ const HistoryItemSchema = z.object({
   parts: z.array(z.object({ text: z.string() })),
 });
 
-export const AskMeAnythingSchema = z.object({
+const AskMeAnythingSchema = z.object({
     history: z.array(HistoryItemSchema).optional(),
     question: z.string().describe('The user\'s question.'),
 });
