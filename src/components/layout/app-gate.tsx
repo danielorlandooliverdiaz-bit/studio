@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
@@ -91,6 +92,7 @@ export function AppGate({ children }: { children: React.ReactNode }) {
       if (storedAuth && storedRole && storedEndTime > Date.now()) {
         setUserRole(storedRole);
         setSessionEndTime(storedEndTime);
+        console.log("Session restored for:", storedRole);
       } else {
         logout();
       }
@@ -119,6 +121,8 @@ export function AppGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isAuthenticated) return;
 
+    let hackTimeoutId: NodeJS.Timeout;
+
     const showRandomHack = () => {
       const randomIndex = Math.floor(Math.random() * hackingMessages.length);
       toast({
@@ -133,13 +137,13 @@ export function AppGate({ children }: { children: React.ReactNode }) {
       });
 
       const nextHackTime = (Math.random() * (90 - 30) + 30) * 1000;
-      setTimeout(showRandomHack, nextHackTime);
+      hackTimeoutId = setTimeout(showRandomHack, nextHackTime);
     }
 
     const initialDelay = (Math.random() * (60 - 20) + 20) * 1000;
-    const timeoutId = setTimeout(showRandomHack, initialDelay);
+    hackTimeoutId = setTimeout(showRandomHack, initialDelay);
 
-    return () => clearTimeout(timeoutId);
+    return () => clearTimeout(hackTimeoutId);
   }, [isAuthenticated, toast]);
 
   const contextValue = {

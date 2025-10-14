@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -70,39 +71,47 @@ export function BlogDataTable({ data }: { data: BlogArticle[] }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.map((article) => (
-              <TableRow key={article.slug}>
-                <TableCell className="font-medium">{article.title}</TableCell>
-                <TableCell>{format(new Date(article.publishedAt), "MMMM d, yyyy")}</TableCell>
-                <TableCell className="text-right">
-                  <Button variant="ghost" size="icon" onClick={() => handleEdit(article)}>
-                    <Pencil className="h-4 w-4" />
-                  </Button>
+            {data.length === 0 ? (
+                <TableRow>
+                    <TableCell colSpan={3} className="text-center h-24">
+                    No articles found.
+                    </TableCell>
+                </TableRow>
+            ) : (
+                data.map((article) => (
+                <TableRow key={article.slug}>
+                    <TableCell className="font-medium">{article.title}</TableCell>
+                    <TableCell>{format(new Date(article.publishedAt), "MMMM d, yyyy")}</TableCell>
+                    <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" onClick={() => handleEdit(article)}>
+                        <Pencil className="h-4 w-4" />
+                    </Button>
 
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="ghost" size="icon">
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          This action cannot be undone. This will permanently delete the article.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleDelete(article.slug)}>
-                          Delete
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </TableCell>
-              </TableRow>
-            ))}
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the article.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDelete(article.slug)}>
+                            Delete
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                    </TableCell>
+                </TableRow>
+                ))
+            )}
           </TableBody>
         </Table>
       </div>

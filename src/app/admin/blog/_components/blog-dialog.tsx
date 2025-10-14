@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -46,27 +47,30 @@ export function BlogDialog({ isOpen, setIsOpen, article }: BlogDialogProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      title: article?.title || "",
-      slug: article?.slug || "",
-      extract: article?.extract || "",
-      content: article?.content || "",
-      imageUrl: article?.imageUrl || "",
+      title: "",
+      slug: "",
+      extract: "",
+      content: "",
+      imageUrl: "",
     },
   });
 
   React.useEffect(() => {
-    form.reset({
-      title: article?.title || "",
-      slug: article?.slug || "",
-      extract: article?.extract || "",
-      content: article?.content || "",
-      imageUrl: article?.imageUrl || "",
-    });
+    if (isOpen) {
+        form.reset({
+            title: article?.title || "",
+            slug: article?.slug || "",
+            extract: article?.extract || "",
+            content: article?.content || "",
+            imageUrl: article?.imageUrl || "",
+        });
+    }
   }, [article, form, isOpen]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    const action = article ? updateBlogArticle : createBlogArticle;
-    const result = await action(article?.slug as string, values);
+    const result = article
+      ? await updateBlogArticle(article.slug, values)
+      : await createBlogArticle(values.slug, values);
 
     if (result.success) {
       toast({ title: `Article ${article ? "updated" : "created"} successfully` });

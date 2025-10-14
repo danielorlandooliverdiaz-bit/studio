@@ -1,7 +1,9 @@
+
 "use server";
 
 import * as z from "zod";
 import { revalidatePath } from "next/cache";
+import { addBlogArticle, editBlogArticle, removeBlogArticle } from "@/lib/data";
 
 const formSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -20,9 +22,14 @@ export async function createBlogArticle(
     return { success: false, message: "Invalid data provided." };
   }
   
-  // In a real app, you would create the article in the database here.
-  console.log("Creating article:", validatedFields.data);
-  await new Promise(resolve => setTimeout(resolve, 1000));
+  const newArticle = addBlogArticle({
+    ...validatedFields.data,
+    publishedAt: new Date().toISOString(),
+  });
+
+  if (!newArticle) {
+    return { success: false, message: "An article with this slug already exists." };
+  }
   
   revalidatePath("/admin/blog");
   revalidatePath("/blog");
@@ -39,9 +46,13 @@ export async function updateBlogArticle(
     return { success: false, message: "Invalid data provided." };
   }
 
-  // In a real app, you would update the article in the database here.
-  console.log(`Updating article ${slug}:`, validatedFields.data);
-  await new Promise(resolve => setTimeout(resolve, 1000));
+  const { slug: newSlug, ...rest } = validatedFields.data;
+
+  const updatedArticle = editBlogArticle(slug, rest);
+
+  if (!updatedArticle) {
+    return { success: false, message: "Article not found." };
+  }
   
   revalidatePath("/admin/blog");
   revalidatePath(`/blog/${slug}`);
@@ -55,9 +66,11 @@ export async function deleteBlogArticle(slug: string) {
     return { success: false, message: "Article slug is required." };
   }
   
-  // In a real app, you would delete the article from the database here.
-  console.log(`Deleting article ${slug}`);
-  await new Promise(resolve => setTimeout(resolve, 1000));
+  const success = removeBlogArticle(slug);
+
+  if (!success) {
+      return { success: false, message: "Article not found." };
+  }
 
   revalidatePath("/admin/blog");
   revalidatePath("/blog");

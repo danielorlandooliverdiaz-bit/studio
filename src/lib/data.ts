@@ -1,6 +1,8 @@
+
 import type { Project, BlogArticle } from "./definitions";
 
-export const projects: Project[] = [
+// Use let instead of const to allow modification
+export let projects: Project[] = [
   {
     id: "1",
     title: "QuantumLeap Analytics Dashboard",
@@ -58,7 +60,7 @@ export const projects: Project[] = [
   },
 ];
 
-export const blogArticles: BlogArticle[] = [
+export let blogArticles: BlogArticle[] = [
   {
     slug: "mastering-server-components",
     title: "A Deep Dive into Next.js Server Components",
@@ -87,7 +89,6 @@ export const blogArticles: BlogArticle[] = [
 
 // Server-side data fetching functions
 export const getProjects = async (): Promise<Project[]> => {
-    // In a real app, you'd fetch this from a database
     return Promise.resolve(projects);
 }
 
@@ -101,4 +102,61 @@ export const getBlogArticles = async (): Promise<BlogArticle[]> => {
 
 export const getBlogArticleBySlug = async (slug: string): Promise<BlogArticle | undefined> => {
     return Promise.resolve(blogArticles.find(a => a.slug === slug));
+}
+
+// Functions to modify data
+export const addProject = (project: Omit<Project, 'id'>) => {
+  const newProject: Project = {
+    id: (Math.random() + 1).toString(36).substring(7),
+    ...project,
+  };
+  projects.unshift(newProject);
+  return newProject;
+};
+
+export const editProject = (id: string, projectData: Partial<Omit<Project, 'id'>>) => {
+  const projectIndex = projects.findIndex(p => p.id === id);
+  if (projectIndex === -1) return null;
+
+  projects[projectIndex] = {
+    ...projects[projectIndex],
+    ...projectData
+  };
+  return projects[projectIndex];
+};
+
+export const removeProject = (id: string) => {
+  const initialLength = projects.length;
+  projects = projects.filter(p => p.id !== id);
+  return projects.length < initialLength;
+};
+
+
+export const addBlogArticle = (article: BlogArticle) => {
+  // check for duplicate slug
+  if (blogArticles.some(a => a.slug === article.slug)) {
+    return null;
+  }
+  blogArticles.unshift(article);
+  return article;
+}
+
+export const editBlogArticle = (slug: string, articleData: Partial<BlogArticle>) => {
+  const articleIndex = blogArticles.findIndex(a => a.slug === slug);
+  if (articleIndex === -1) return null;
+
+  const updatedArticle = {
+    ...blogArticles[articleIndex],
+    ...articleData,
+    slug // Ensure slug is not changed
+  };
+
+  blogArticles[articleIndex] = updatedArticle;
+  return updatedArticle;
+}
+
+export const removeBlogArticle = (slug: string) => {
+    const initialLength = blogArticles.length;
+    blogArticles = blogArticles.filter(a => a.slug !== slug);
+    return blogArticles.length < initialLength;
 }

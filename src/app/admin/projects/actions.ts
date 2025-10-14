@@ -1,7 +1,9 @@
+
 "use server";
 
 import * as z from "zod";
 import { revalidatePath } from "next/cache";
+import { addProject, editProject, removeProject } from "@/lib/data";
 
 const formSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -23,10 +25,14 @@ export async function createProject(
     return { success: false, message: "Invalid data provided." };
   }
   
-  // In a real app, you would create the project in the database here.
-  console.log("Creating project:", validatedFields.data);
-  await new Promise(resolve => setTimeout(resolve, 1000));
-  
+  const { techStack, imageUrls, ...rest } = validatedFields.data;
+
+  addProject({
+    ...rest,
+    techStack: techStack.split(',').map(t => t.trim()),
+    imageUrls: imageUrls ? imageUrls.split(',').map(t => t.trim()) : [],
+  });
+
   revalidatePath("/admin/projects");
   revalidatePath("/projects");
 
@@ -41,13 +47,22 @@ export async function updateProject(
   if (!validatedFields.success) {
     return { success: false, message: "Invalid data provided." };
   }
+  
+  const { techStack, imageUrls, ...rest } = validatedFields.data;
 
-  // In a real app, you would update the project in the database here.
-  console.log(`Updating project ${id}:`, validatedFields.data);
-  await new Promise(resolve => setTimeout(resolve, 1000));
+  const updatedProject = editProject(id, {
+    ...rest,
+    techStack: techStack.split(',').map(t => t.trim()),
+    imageUrls: imageUrls ? imageUrls.split(',').map(t => t.trim()) : [],
+  });
+
+  if (!updatedProject) {
+    return { success: false, message: "Project not found." };
+  }
   
   revalidatePath("/admin/projects");
   revalidatePath(`/projects/${id}`);
+  revalidatePath("/projects");
 
   return { success: true, message: "Project updated." };
 }
@@ -57,9 +72,11 @@ export async function deleteProject(id: string) {
     return { success: false, message: "Project ID is required." };
   }
   
-  // In a real app, you would delete the project from the database here.
-  console.log(`Deleting project ${id}`);
-  await new Promise(resolve => setTimeout(resolve, 1000));
+  const success = removeProject(id);
+
+  if (!success) {
+    return { success: false, message: "Project not found." };
+  }
 
   revalidatePath("/admin/projects");
   revalidatePath("/projects");
