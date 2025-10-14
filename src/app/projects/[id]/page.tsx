@@ -18,6 +18,7 @@ import { ExternalLink, Github } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useEffect, useState } from "react";
 import type { Project } from "@/lib/definitions";
+import { linkify } from "@/lib/utils";
 
 export default function ProjectDetailPage({
   params,
@@ -77,7 +78,7 @@ export default function ProjectDetailPage({
 
           <div
             className="prose prose-lg dark:prose-invert max-w-none"
-            dangerouslySetInnerHTML={{ __html: project.longDescription }}
+            dangerouslySetInnerHTML={{ __html: linkify(project.longDescription) }}
           />
         </div>
         <aside className="lg:col-span-1 space-y-8">

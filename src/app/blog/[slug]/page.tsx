@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Facebook, Linkedin, Twitter } from "lucide-react";
 import Link from "next/link";
 import { BlogListItem } from "@/components/BlogListItem";
+import { linkify } from "@/lib/utils";
 
 export default function BlogArticlePage({
   params,
@@ -86,7 +87,7 @@ export default function BlogArticlePage({
 
         <div
           className="prose prose-lg dark:prose-invert max-w-none prose-headings:font-headline prose-p:font-body prose-a:text-primary hover:prose-a:text-primary/80 prose-img:rounded-lg prose-img:shadow-md"
-          dangerouslySetInnerHTML={{ __html: article.content }}
+          dangerouslySetInnerHTML={{ __html: linkify(article.content) }}
         />
         
         <div className="my-12 border-t pt-8">

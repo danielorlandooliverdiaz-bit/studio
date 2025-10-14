@@ -106,7 +106,7 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
               <FormItem><FormLabel>Short Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="longDescription" render={({ field }) => (
-              <FormItem><FormLabel>Long Description (HTML supported)</FormLabel><FormControl><Textarea className="min-h-32" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Long Description (HTML supported)</FormLabel><FormControl><Textarea className="min-h-48" {...field} /></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="techStack" render={({ field }) => (
               <FormItem><FormLabel>Tech Stack (comma separated)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
