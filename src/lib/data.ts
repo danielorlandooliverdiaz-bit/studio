@@ -1,5 +1,5 @@
 
-import type { Project, BlogArticle } from "./definitions";
+import type { Project, BlogArticle, GuestbookEntry } from "./definitions";
 
 // Use let instead of const to allow modification
 export let projects: Project[] = [
@@ -87,6 +87,21 @@ export let blogArticles: BlogArticle[] = [
   },
 ];
 
+export let guestbookEntries: GuestbookEntry[] = [
+    {
+        id: '1',
+        name: 'John Doe',
+        message: 'This portfolio is awesome! Keep up the great work.',
+        createdAt: new Date('2024-05-20T10:00:00Z').toISOString(),
+    },
+    {
+        id: '2',
+        name: 'Jane Smith',
+        message: 'Really impressive projects. I especially liked the real-time code editor.',
+        createdAt: new Date('2024-05-21T14:30:00Z').toISOString(),
+    }
+];
+
 // Server-side data fetching functions
 export const getProjects = async (): Promise<Project[]> => {
     return Promise.resolve(projects);
@@ -102,6 +117,10 @@ export const getBlogArticles = async (): Promise<BlogArticle[]> => {
 
 export const getBlogArticleBySlug = async (slug: string): Promise<BlogArticle | undefined> => {
     return Promise.resolve(blogArticles.find(a => a.slug === slug));
+}
+
+export const getGuestbookEntries = async (): Promise<GuestbookEntry[]> => {
+    return Promise.resolve(guestbookEntries.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
 }
 
 // Functions to modify data
@@ -159,4 +178,14 @@ export const removeBlogArticle = (slug: string) => {
     const initialLength = blogArticles.length;
     blogArticles = blogArticles.filter(a => a.slug !== slug);
     return blogArticles.length < initialLength;
+}
+
+export const addGuestbookEntry = (entry: Omit<GuestbookEntry, 'id' | 'createdAt'>) => {
+    const newEntry: GuestbookEntry = {
+        id: (Math.random() + 1).toString(36).substring(7),
+        ...entry,
+        createdAt: new Date().toISOString(),
+    };
+    guestbookEntries.push(newEntry);
+    return newEntry;
 }

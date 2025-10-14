@@ -1,3 +1,4 @@
+
 export type Project = {
   id: string;
   title: string;
@@ -50,4 +51,11 @@ export type ResumeData = {
   skills: Skill[];
   experience: Experience[];
   education: Education[];
+};
+
+export type GuestbookEntry = {
+    id: string;
+    name: string;
+    message: string;
+    createdAt: string;
 };
