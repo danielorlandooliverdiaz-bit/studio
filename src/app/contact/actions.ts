@@ -1,17 +1,18 @@
+
 "use server";
 
 import * as z from "zod";
 import { askAnything } from "@/ai/flows/ask-me-anything";
 
-const formSchema = z.object({
+const askMeAnythingSchema = z.object({
   message: z.string().min(1, "Message cannot be empty"),
 });
 
 export async function handleAskMeAnything(
   history: any[],
-  values: z.infer<typeof formSchema>
+  values: z.infer<typeof askMeAnythingSchema>
 ) {
-  const validatedFields = formSchema.safeParse(values);
+  const validatedFields = askMeAnythingSchema.safeParse(values);
 
   if (!validatedFields.success) {
     return {
@@ -35,4 +36,29 @@ export async function handleAskMeAnything(
       message: "My AI brain is a bit fuzzy right now. Please try again later.",
     };
   }
+}
+
+const contactFormSchema = z.object({
+  name: z.string().min(2),
+  email: z.string().email(),
+  message: z.string().min(10),
+});
+
+export async function handleContactForm(values: z.infer<typeof contactFormSchema>) {
+  const validatedFields = contactFormSchema.safeParse(values);
+
+  if (!validatedFields.success) {
+    return {
+      success: false,
+      message: "Invalid data. Please check your inputs.",
+    };
+  }
+
+  // In a real app, you would send an email here.
+  // For this demo, we'll just log it and return success.
+  console.log("Contact form submitted:", validatedFields.data);
+
+  return {
+    success: true,
+  };
 }
