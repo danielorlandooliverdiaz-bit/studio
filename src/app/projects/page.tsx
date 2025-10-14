@@ -1,8 +1,22 @@
+"use client";
+
 import { ProjectCard } from "@/components/ProjectCard";
 import { getProjects } from "@/lib/data";
+import { useEffect, useState } from "react";
+import type { Project } from "@/lib/definitions";
 
-export default async function ProjectsPage() {
-  const projects = await getProjects();
+export default function ProjectsPage() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const data = await getProjects();
+      setProjects(data);
+      setLoading(false);
+    };
+    fetchData();
+  }, []);
 
   return (
     <div className="container mx-auto px-4 py-16">
@@ -16,9 +30,13 @@ export default async function ProjectsPage() {
         </p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {projects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
+        {loading ? (
+            <p>Loading projects...</p>
+        ) : (
+            projects.map((project) => (
+                <ProjectCard key={project.id} project={project} />
+            ))
+        )}
       </div>
     </div>
   );

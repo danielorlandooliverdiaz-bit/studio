@@ -1,17 +1,33 @@
+"use client";
+
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { getBlogArticleBySlug } from "@/lib/data";
 import { format } from "date-fns";
+import { useEffect, useState } from "react";
+import type { BlogArticle } from "@/lib/definitions";
 
-export default async function BlogArticlePage({
+export default function BlogArticlePage({
   params,
 }: {
   params: { slug: string };
 }) {
-  const article = await getBlogArticleBySlug(params.slug);
+  const [article, setArticle] = useState<BlogArticle | undefined | null>(null);
 
-  if (!article) {
+  useEffect(() => {
+    const fetchData = async () => {
+      const data = await getBlogArticleBySlug(params.slug);
+      setArticle(data);
+    };
+    fetchData();
+  }, [params.slug]);
+
+  if (article === undefined) {
     notFound();
+  }
+  
+  if (article === null) {
+    return <div className="container mx-auto px-4 py-16 text-center">Loading article...</div>
   }
 
   return (

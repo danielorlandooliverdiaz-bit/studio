@@ -1,3 +1,5 @@
+"use client";
+
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,16 +15,31 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Github } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect, useState } from "react";
+import type { Project } from "@/lib/definitions";
 
-export default async function ProjectDetailPage({
+export default function ProjectDetailPage({
   params,
 }: {
   params: { id: string };
 }) {
-  const project = await getProjectById(params.id);
+  const [project, setProject] = useState<Project | undefined | null>(null);
 
-  if (!project) {
+  useEffect(() => {
+    const fetchData = async () => {
+      const data = await getProjectById(params.id);
+      setProject(data);
+    };
+    fetchData();
+  }, [params.id]);
+
+
+  if (project === undefined) {
     notFound();
+  }
+
+  if (project === null) {
+    return <div className="container mx-auto px-4 py-16 text-center">Loading project...</div>;
   }
 
   return (
