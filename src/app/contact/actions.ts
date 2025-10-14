@@ -1,14 +1,16 @@
 "use server";
 
 import * as z from "zod";
+import { askAnything } from "@/ai/flows/ask-me-anything";
 
 const formSchema = z.object({
-  name: z.string().min(2),
-  email: z.string().email(),
-  message: z.string().min(10),
+  message: z.string().min(1, "Message cannot be empty"),
 });
 
-export async function handleContactForm(values: z.infer<typeof formSchema>) {
+export async function handleAskMeAnything(
+  history: any[],
+  values: z.infer<typeof formSchema>
+) {
   const validatedFields = formSchema.safeParse(values);
 
   if (!validatedFields.success) {
@@ -17,20 +19,20 @@ export async function handleContactForm(values: z.infer<typeof formSchema>) {
       message: "Invalid data. Please check your inputs.",
     };
   }
-  
-  // In a real application, you would implement logic here to:
-  // 1. Sanitize the data further.
-  // 2. Send an email notification (e.g., using Nodemailer, Resend, or SendGrid).
-  // 3. Save the message to a database.
-  // 4. Implement rate limiting and CSRF protection.
 
-  console.log("Received contact form submission:", validatedFields.data);
+  const { message } = validatedFields.data;
 
-  // Simulate a delay
-  await new Promise(resolve => setTimeout(resolve, 1000));
-
-  return {
-    success: true,
-    message: "Message sent successfully!",
-  };
+  try {
+    const answer = await askAnything({ history, question: message });
+    return {
+      success: true,
+      answer,
+    };
+  } catch (error) {
+    console.error(error);
+    return {
+      success: false,
+      message: "My AI brain is a bit fuzzy right now. Please try again later.",
+    };
+  }
 }

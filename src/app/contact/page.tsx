@@ -5,24 +5,27 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ContactForm } from "./_components/contact-form";
+import { Chatbot } from "./_components/chatbot";
+import { Bot } from "lucide-react";
 
 export default function ContactPage() {
   return (
     <div className="container mx-auto px-4 py-16">
       <div className="max-w-2xl mx-auto">
-        <Card>
+        <Card className="h-[70vh] flex flex-col">
           <CardHeader className="text-center">
-            <CardTitle className="font-headline text-4xl">
-              Get in Touch
-            </CardTitle>
+            <div className="flex justify-center items-center gap-2">
+                <Bot className="h-8 w-8 text-primary" />
+                <CardTitle className="font-headline text-4xl">
+                AI Assistant
+                </CardTitle>
+            </div>
             <CardDescription className="text-lg">
-              Have a question or a project in mind? I'd love to hear from
-              you.
+              Ask me anything about my skills, experience, or projects.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <ContactForm />
+          <CardContent className="flex-grow flex flex-col">
+            <Chatbot />
           </CardContent>
         </Card>
       </div>
