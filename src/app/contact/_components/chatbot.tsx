@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import React, { useState, useRef, useEffect } from "react";
-import { Bot, Send, User, Loader2 } from "lucide-react";
+import { Bot, Send, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -29,11 +30,25 @@ type Message = {
   text: string;
 };
 
+const LoadingBubble = () => (
+    <div className="flex items-center space-x-2">
+        <div className="w-2 h-2 rounded-full bg-primary/50 animate-pulse"></div>
+        <div className="w-2 h-2 rounded-full bg-primary/50 animate-pulse" style={{animationDelay: '0.2s'}}></div>
+        <div className="w-2 h-2 rounded-full bg-primary/50 animate-pulse" style={{animationDelay: '0.4s'}}></div>
+    </div>
+)
+
 export function Chatbot() {
   const { toast } = useToast();
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMessages([
+        { role: 'bot', text: "Hello! I'm an AI assistant. Ask me anything about this portfolio, the owner's skills, or their professional experience." }
+    ]);
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -44,24 +59,27 @@ export function Chatbot() {
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
-        // Access the viewport element from the ref
         const viewport = scrollAreaRef.current.querySelector('div[data-radix-scroll-area-viewport]');
         if (viewport) {
-            viewport.scrollTop = viewport.scrollHeight;
+            setTimeout(() => {
+                viewport.scrollTop = viewport.scrollHeight;
+            }, 100);
         }
     }
   };
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, isLoading]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    setMessages((prev) => [...prev, { role: "user", text: values.message }]);
+    const userMessage: Message = { role: "user", text: values.message };
+    setMessages((prev) => [...prev, userMessage]);
     form.reset();
 
     // Map Message[] to the expected history format for the action
+    // Exclude the last message which is the user's current question
     const history = messages.map(msg => ({
       role: msg.role,
       parts: [{ text: msg.text }],
@@ -78,7 +96,7 @@ export function Chatbot() {
         description: result.message,
       });
       // remove the user's message if the call fails
-      setMessages(prev => prev.slice(0, -1));
+      setMessages(prev => prev.filter(m => m !== userMessage));
     }
     setIsLoading(false);
   }
@@ -123,7 +141,7 @@ export function Chatbot() {
                   <Bot className="h-5 w-5" />
                 </div>
                 <div className="rounded-lg px-4 py-2 text-sm max-w-[80%] bg-muted flex items-center">
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <LoadingBubble />
                 </div>
               </div>
             )}
