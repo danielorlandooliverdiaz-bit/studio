@@ -20,7 +20,7 @@ export default function BlogArticlePage({
       setArticle(data);
     };
     fetchData();
-  }, [params.slug]);
+  }, [params]);
 
   if (article === undefined) {
     notFound();

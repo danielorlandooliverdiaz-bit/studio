@@ -31,7 +31,7 @@ export default function ProjectDetailPage({
       setProject(data);
     };
     fetchData();
-  }, [params.id]);
+  }, [params]);
 
 
   if (project === undefined) {
