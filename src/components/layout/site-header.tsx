@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Newspaper, Send, UserCog, Menu } from "lucide-react";
+import { Home, Newspaper, Send, UserCog, Menu, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { ThemeToggle } from "../theme-toggle";
@@ -23,6 +23,7 @@ const navLinks = [
   { href: "/", label: "Home", icon: Home },
   { href: "/projects", label: "Projects", icon: Briefcase },
   { href: "/blog", label: "Blog", icon: Newspaper },
+  { href: "/resume", label: "Resume", icon: FileText },
   { href: "/contact", label: "Contact", icon: Send },
 ];
 
@@ -31,7 +32,7 @@ export function SiteHeader() {
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b border-primary/10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
         <Link
           href="/"
@@ -46,11 +47,11 @@ export function SiteHeader() {
               key={link.href}
               href={link.href}
               className={cn(
-                "transition-colors hover:text-primary",
+                "transition-colors hover:text-primary text-glow",
                 pathname === link.href ? "text-primary" : "text-muted-foreground"
               )}
             >
-              {link.label}
+              {`// ${link.label}`}
             </Link>
           ))}
         </nav>
@@ -71,9 +72,9 @@ export function SiteHeader() {
                 <span className="sr-only">Toggle Menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left">
+            <SheetContent side="left" className="bg-background/95 backdrop-blur">
               <SheetHeader>
-                <SheetTitle>Navigation Menu</SheetTitle>
+                <SheetTitle className="text-primary text-glow">// Navigation</SheetTitle>
               </SheetHeader>
               <div className="flex flex-col h-full">
                 <Link
@@ -82,7 +83,7 @@ export function SiteHeader() {
                   onClick={() => setIsSheetOpen(false)}
                 >
                   <KerktLogo className="h-6 w-6 text-primary" />
-                  <span className="font-bold">Kerkt</span>
+                  <span className="font-bold text-glow">Kerkt</span>
                 </Link>
                 <nav className="flex flex-col space-y-4">
                   {navLinks.map((link) => (

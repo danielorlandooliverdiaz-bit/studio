@@ -38,7 +38,8 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className="relative flex min-h-screen flex-col">
+          <div className="relative flex min-h-screen flex-col bg-grid-white/[0.05]">
+            <div className="scanlines" />
             <SiteHeader />
             <div className="flex-1">{children}</div>
             <SiteFooter />

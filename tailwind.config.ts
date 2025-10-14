@@ -93,6 +93,12 @@ const config = {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },
+      backgroundImage: {
+        'grid-white': "linear-gradient(to right, hsla(0,0%,100%,0.03) 1px, transparent 1px), linear-gradient(to bottom, hsla(0,0%,100%,0.03) 1px, transparent 1px)",
+      },
+      backgroundSize: {
+        'grid': '20px 20px',
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],

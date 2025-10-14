@@ -18,3 +18,36 @@ export type BlogArticle = {
   publishedAt: string; // ISO date string
   imageUrl: string;
 };
+
+export type Skill = {
+  category: string;
+  technologies: string[];
+};
+
+export type Experience = {
+  role: string;
+  company: string;
+  period: string;
+  description: string[];
+};
+
+export type Education = {
+  degree: string;
+  institution: string;
+  period: string;
+};
+
+export type ResumeData = {
+  name: string;
+  title: string;
+  contact: {
+    email: string;
+    website: string;
+    linkedin: string;
+    github: string;
+  };
+  summary: string;
+  skills: Skill[];
+  experience: Experience[];
+  education: Education[];
+};
