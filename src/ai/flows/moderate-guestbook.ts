@@ -6,13 +6,13 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const GuestbookEntrySchema = z.object({
+const GuestbookEntrySchema = z.object({
     name: z.string().describe('The name of the person leaving the message.'),
     message: z.string().describe('The message content.'),
 });
 export type GuestbookEntry = z.infer<typeof GuestbookEntrySchema>;
 
-export const ModerationResultSchema = z.object({
+const ModerationResultSchema = z.object({
     isAppropriate: z.boolean().describe('Whether the message is appropriate for a professional portfolio guestbook.'),
     reason: z.string().optional().describe('The reason why the message was flagged as inappropriate, if applicable.'),
 });
@@ -37,7 +37,7 @@ const moderatePrompt = ai.definePrompt({
     `,
 });
 
-export const moderateGuestbookEntryFlow = ai.defineFlow(
+const moderateGuestbookEntryFlow = ai.defineFlow(
     {
         name: 'moderateGuestbookEntryFlow',
         inputSchema: GuestbookEntrySchema,
