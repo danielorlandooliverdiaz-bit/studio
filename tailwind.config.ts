@@ -19,8 +19,8 @@ const config = {
     },
     extend: {
       fontFamily: {
-        body: ["var(--font-inter)", "sans-serif"],
-        headline: ["var(--font-space-grotesk)", "sans-serif"],
+        body: ["var(--font-space-mono)", "monospace"],
+        headline: ["var(--font-space-mono)", "monospace"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -76,8 +76,8 @@ const config = {
       },
       borderRadius: {
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "calc(var(--radius) - 0px)",
+        sm: "calc(var(--radius) - 0px)",
       },
       keyframes: {
         "accordion-down": {
