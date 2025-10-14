@@ -2,21 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Newspaper, Send, UserCog, Menu, FileText } from "lucide-react";
+import { Home, Newspaper, Send, UserCog, Menu, FileText, Briefcase } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { ThemeToggle } from "../theme-toggle";
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
-  SheetTitle,
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
 import * as React from "react";
 import { KerktLogo } from "../KerktLogo";
-import { Briefcase } from "lucide-react";
+import { useApp } from "@/components/layout/app-gate";
+import { SessionTimer } from "./session-timer";
 
 
 const navLinks = [
@@ -30,6 +29,8 @@ const navLinks = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
+  const { userRole } = useApp();
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-primary/10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -56,14 +57,17 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-2">
+           <SessionTimer />
           <div className="hidden md:flex items-center space-x-2">
             <ThemeToggle />
-            <Button variant="ghost" size="icon" asChild>
-              <Link href="/admin">
-                <UserCog className="h-5 w-5" />
-                <span className="sr-only">Admin Panel</span>
-              </Link>
-            </Button>
+            {userRole === 'admin' && (
+              <Button variant="ghost" size="icon" asChild>
+                <Link href="/admin">
+                  <UserCog className="h-5 w-5" />
+                  <span className="sr-only">Admin Panel</span>
+                </Link>
+              </Button>
+            )}
           </div>
           <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
             <SheetTrigger asChild className="md:hidden">
@@ -73,10 +77,10 @@ export function SiteHeader() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="bg-background/95 backdrop-blur">
-              <SheetHeader>
-                <SheetTitle className="text-primary text-glow">// Navigation</SheetTitle>
-              </SheetHeader>
-              <div className="flex flex-col h-full">
+               <div className="flex flex-col space-y-1.5 text-center sm:text-left p-6">
+                 <h2 className="text-lg font-semibold text-foreground">Navigation Menu</h2>
+               </div>
+              <div className="flex flex-col h-full px-6 pb-6">
                 <Link
                   href="/"
                   className="mb-8 flex items-center space-x-2 font-headline"
@@ -107,12 +111,14 @@ export function SiteHeader() {
                 <div className="mt-auto flex items-center justify-between">
                     <div className="flex items-center space-x-2">
                         <ThemeToggle />
+                        {userRole === 'admin' && (
                         <Button variant="ghost" size="icon" asChild>
                             <Link href="/admin" onClick={() => setIsSheetOpen(false)}>
                                 <UserCog className="h-5 w-5" />
                                 <span className="sr-only">Admin Panel</span>
                             </Link>
                         </Button>
+                        )}
                     </div>
                 </div>
               </div>
