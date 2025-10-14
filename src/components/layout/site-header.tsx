@@ -2,10 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, Home, Newspaper, Send, UserCog } from "lucide-react";
+import { Briefcase, Home, Newspaper, Send, UserCog, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { ThemeToggle } from "../theme-toggle";
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+  SheetClose,
+} from "@/components/ui/sheet";
+import * as React from "react";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -16,6 +23,7 @@ const navLinks = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const [isSheetOpen, setIsSheetOpen] = React.useState(false);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -42,13 +50,65 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-2">
-          <ThemeToggle />
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/admin">
-              <UserCog className="h-5 w-5" />
-              <span className="sr-only">Admin Panel</span>
-            </Link>
-          </Button>
+          <div className="hidden md:flex items-center space-x-2">
+            <ThemeToggle />
+            <Button variant="ghost" size="icon" asChild>
+              <Link href="/admin">
+                <UserCog className="h-5 w-5" />
+                <span className="sr-only">Admin Panel</span>
+              </Link>
+            </Button>
+          </div>
+          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+            <SheetTrigger asChild className="md:hidden">
+              <Button variant="ghost" size="icon">
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Toggle Menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left">
+              <div className="flex flex-col h-full">
+                <Link
+                  href="/"
+                  className="mb-8 flex items-center space-x-2 font-headline"
+                  onClick={() => setIsSheetOpen(false)}
+                >
+                  <Briefcase className="h-6 w-6 text-primary" />
+                  <span className="font-bold">PortfolioPro</span>
+                </Link>
+                <nav className="flex flex-col space-y-4">
+                  {navLinks.map((link) => (
+                    <SheetClose key={link.href} asChild>
+                      <Link
+                        href={link.href}
+                        className={cn(
+                          "flex items-center space-x-3 rounded-md px-3 py-2 text-lg font-medium transition-colors hover:bg-accent",
+                          pathname === link.href
+                            ? "text-primary bg-accent"
+                            : "text-muted-foreground"
+                        )}
+                        onClick={() => setIsSheetOpen(false)}
+                      >
+                        <link.icon className="h-5 w-5" />
+                        <span>{link.label}</span>
+                      </Link>
+                    </SheetClose>
+                  ))}
+                </nav>
+                <div className="mt-auto flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                        <ThemeToggle />
+                        <Button variant="ghost" size="icon" asChild>
+                            <Link href="/admin" onClick={() => setIsSheetOpen(false)}>
+                                <UserCog className="h-5 w-5" />
+                                <span className="sr-only">Admin Panel</span>
+                            </Link>
+                        </Button>
+                    </div>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </header>

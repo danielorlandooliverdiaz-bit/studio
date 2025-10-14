@@ -18,7 +18,7 @@ interface ProjectCardProps {
 export function ProjectCard({ project }: ProjectCardProps) {
   return (
     <Link href={`/projects/${project.id}`} className="group block">
-      <Card className="h-full overflow-hidden transition-all duration-300 group-hover:shadow-xl group-hover:-translate-y-1">
+      <Card className="h-full overflow-hidden transition-all duration-300 group-hover:shadow-xl group-hover:-translate-y-2 group-hover:shadow-primary/20">
         <CardHeader className="p-0">
           <div className="relative h-48 w-full overflow-hidden">
             <Image
@@ -30,7 +30,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           </div>
         </CardHeader>
         <CardContent className="p-6">
-          <CardTitle className="font-headline text-xl">
+          <CardTitle className="font-headline text-xl group-hover:text-primary transition-colors">
             {project.title}
           </CardTitle>
           <CardDescription className="mt-2 text-base">
