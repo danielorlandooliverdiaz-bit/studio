@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Briefcase, Home, Newspaper, Send, UserCog } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
+import { ThemeToggle } from "../theme-toggle";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -40,7 +41,8 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="flex flex-1 items-center justify-end space-x-4">
+        <div className="flex flex-1 items-center justify-end space-x-2">
+          <ThemeToggle />
           <Button variant="ghost" size="icon" asChild>
             <Link href="/admin">
               <UserCog className="h-5 w-5" />
