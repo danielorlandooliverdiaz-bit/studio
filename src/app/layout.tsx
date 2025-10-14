@@ -18,8 +18,8 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "PortfolioPro - Your Professional Portfolio",
-  description: "Showcase your projects and skills with PortfolioPro.",
+  title: "Kerkt - Your Professional Portfolio",
+  description: "Showcase your projects and skills with Kerkt.",
 };
 
 export default function RootLayout({

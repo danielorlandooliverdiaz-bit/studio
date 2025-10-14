@@ -2,19 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, Home, Newspaper, Send, UserCog, Menu } from "lucide-react";
+import { Home, Newspaper, Send, UserCog, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { ThemeToggle } from "../theme-toggle";
 import {
   Sheet,
   SheetContent,
-  SheetTrigger,
-  SheetClose,
   SheetHeader,
   SheetTitle,
+  SheetTrigger,
+  SheetClose,
 } from "@/components/ui/sheet";
 import * as React from "react";
+import { KerktLogo } from "../KerktLogo";
+import { Briefcase } from "lucide-react";
+
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -34,8 +37,8 @@ export function SiteHeader() {
           href="/"
           className="mr-6 flex items-center space-x-2 font-headline"
         >
-          <Briefcase className="h-6 w-6 text-primary" />
-          <span className="font-bold">PortfolioPro</span>
+          <KerktLogo className="h-6 w-6 text-primary" />
+          <span className="font-bold">Kerkt</span>
         </Link>
         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
           {navLinks.map((link) => (
@@ -70,7 +73,7 @@ export function SiteHeader() {
             </SheetTrigger>
             <SheetContent side="left">
               <SheetHeader>
-                <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
+                <SheetTitle>Navigation Menu</SheetTitle>
               </SheetHeader>
               <div className="flex flex-col h-full">
                 <Link
@@ -78,8 +81,8 @@ export function SiteHeader() {
                   className="mb-8 flex items-center space-x-2 font-headline"
                   onClick={() => setIsSheetOpen(false)}
                 >
-                  <Briefcase className="h-6 w-6 text-primary" />
-                  <span className="font-bold">PortfolioPro</span>
+                  <KerktLogo className="h-6 w-6 text-primary" />
+                  <span className="font-bold">Kerkt</span>
                 </Link>
                 <nav className="flex flex-col space-y-4">
                   {navLinks.map((link) => (

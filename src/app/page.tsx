@@ -12,10 +12,10 @@ export default function Home() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
         <div className="space-y-6">
           <h1 className="font-headline text-4xl md:text-6xl font-bold tracking-tighter">
-            Build & Showcase Your Best Work
+            Kerkt: Build Your Digital Presence
           </h1>
           <p className="text-lg text-muted-foreground">
-            PortfolioPro is the ultimate template for developers, designers, and
+            Welcome to Kerkt, the ultimate template for developers, designers, and
             creatives to build a stunning, professional online portfolio. Clean,
             modern, and easy to customize.
           </p>

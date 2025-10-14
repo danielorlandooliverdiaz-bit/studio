@@ -3,11 +3,11 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
-  Briefcase,
   Home,
   LayoutDashboard,
   Newspaper,
   PanelLeft,
+  Briefcase
 } from "lucide-react";
 
 import {
@@ -21,6 +21,7 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { Button } from "../ui/button";
+import { KerktLogo } from "../KerktLogo";
 
 const menuItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -36,7 +37,7 @@ export function AdminSidebar() {
       <SidebarHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Briefcase className="size-6 text-primary" />
+            <KerktLogo className="size-6 text-primary" />
             <span className="font-bold font-headline">Admin</span>
           </div>
           <SidebarTrigger>
