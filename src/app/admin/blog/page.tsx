@@ -23,7 +23,7 @@ export default function AdminBlogPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold font-headline">Blog Articles</h1>
+        <h1 className="text-3xl font-bold font-headline text-primary text-glow">Blog Articles</h1>
       </div>
       {loading ? <p>Loading articles...</p> : <BlogDataTable data={articles} />}
     </div>

@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { createProject, updateProject } from "../actions";
+import React from "react";
 
 const formSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -88,7 +89,7 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-[625px]">
         <DialogHeader>
-          <DialogTitle className="font-headline">{project ? "Edit" : "Create"} Project</DialogTitle>
+          <DialogTitle className="font-headline text-primary text-glow">{project ? "Edit" : "Create"} Project</DialogTitle>
           <DialogDescription>
             {project ? "Make changes to your project here." : "Add a new project to your portfolio."}
           </DialogDescription>

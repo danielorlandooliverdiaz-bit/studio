@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { createBlogArticle, updateBlogArticle } from "../actions";
+import React from "react";
 
 const formSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -79,7 +80,7 @@ export function BlogDialog({ isOpen, setIsOpen, article }: BlogDialogProps) {
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-[625px]">
         <DialogHeader>
-          <DialogTitle className="font-headline">{article ? "Edit" : "Create"} Article</DialogTitle>
+          <DialogTitle className="font-headline text-primary text-glow">{article ? "Edit" : "Create"} Article</DialogTitle>
           <DialogDescription>
             {article ? "Make changes to your article here." : "Write a new article for your blog."}
           </DialogDescription>

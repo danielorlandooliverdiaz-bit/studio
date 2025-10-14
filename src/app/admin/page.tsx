@@ -11,11 +11,11 @@ import Link from "next/link";
 export default function AdminDashboardPage() {
   return (
     <div>
-      <h1 className="text-3xl font-bold font-headline mb-8">Dashboard</h1>
+      <h1 className="text-3xl font-bold font-headline mb-8 text-primary text-glow">Dashboard</h1>
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Manage Projects</CardTitle>
+            <CardTitle className="font-headline text-primary text-glow">Manage Projects</CardTitle>
             <CardDescription>
               Add, edit, or delete your portfolio projects.
             </CardDescription>
@@ -28,7 +28,7 @@ export default function AdminDashboardPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Manage Blog</CardTitle>
+            <CardTitle className="font-headline text-primary text-glow">Manage Blog</CardTitle>
             <CardDescription>
               Create and manage your blog articles.
             </CardDescription>

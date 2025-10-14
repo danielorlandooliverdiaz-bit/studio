@@ -22,7 +22,7 @@ export default function AdminProjectsPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold font-headline">Projects</h1>
+        <h1 className="text-3xl font-bold font-headline text-primary text-glow">Projects</h1>
       </div>
       {loading ? <p>Loading projects...</p> : <ProjectsDataTable data={projects} />}
     </div>
