@@ -1,3 +1,4 @@
+
 "use client";
 
 import { BlogListItem } from "@/components/BlogListItem";
@@ -29,13 +30,15 @@ export default function BlogPage() {
           Thoughts on technology, design, and development.
         </p>
       </div>
-      <div className="max-w-3xl mx-auto space-y-12">
+      <div className="max-w-5xl mx-auto">
         {loading ? (
-            <p>Loading articles...</p>
+            <p className="text-center">Loading articles...</p>
         ) : (
-            articles.map((article) => (
-                <BlogListItem key={article.slug} article={article} />
-            ))
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+              {articles.map((article) => (
+                  <BlogListItem key={article.slug} article={article} />
+              ))}
+            </div>
         )}
       </div>
     </div>
