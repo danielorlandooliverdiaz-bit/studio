@@ -21,6 +21,7 @@ export default function BlogArticlePage({
   const [article, setArticle] = useState<BlogArticle | undefined | null>(null);
   const [relatedArticles, setRelatedArticles] = useState<BlogArticle[]>([]);
   const [currentUrl, setCurrentUrl] = useState("");
+  const { slug } = params;
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -28,7 +29,7 @@ export default function BlogArticlePage({
     }
 
     const fetchData = async () => {
-      const data = await getBlogArticleBySlug(params.slug);
+      const data = await getBlogArticleBySlug(slug);
       setArticle(data);
 
       if (data) {
@@ -40,7 +41,7 @@ export default function BlogArticlePage({
       }
     };
     fetchData();
-  }, [params.slug]);
+  }, [slug]);
 
   if (article === null) {
     return <div className="container mx-auto px-4 py-16 text-center">Loading article...</div>
