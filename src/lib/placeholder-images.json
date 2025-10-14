@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-1",
+      "description": "Abstract geometric shapes with a modern aesthetic",
+      "imageUrl": "https://picsum.photos/seed/hero1/1200/800",
+      "imageHint": "abstract design"
+    },
+    {
+      "id": "project-1",
+      "description": "A dashboard UI with charts and graphs",
+      "imageUrl": "https://picsum.photos/seed/proj1/600/400",
+      "imageHint": "dashboard ui"
+    },
+    {
+      "id": "project-2",
+      "description": "A mobile application interface on a smartphone",
+      "imageUrl": "https://picsum.photos/seed/proj2/600/400",
+      "imageHint": "mobile app"
+    },
+    {
+      "id": "project-3",
+      "description": "E-commerce website showing a product grid",
+      "imageUrl": "https://picsum.photos/seed/proj3/600/400",
+      "imageHint": "ecommerce website"
+    },
+    {
+      "id": "project-4",
+      "description": "Collaborative coding session on a laptop",
+      "imageUrl": "https://picsum.photos/seed/proj4/600/400",
+      "imageHint": "team coding"
+    },
+    {
+      "id": "project-5",
+      "description": "A person interacting with a futuristic UI",
+      "imageUrl": "https://picsum.photos/seed/proj5/600/400",
+      "imageHint": "futuristic interface"
+    },
+    {
+      "id": "project-6",
+      "description": "Architectural design of a modern building",
+      "imageUrl": "https://picsum.photos/seed/proj6/600/400",
+      "imageHint": "modern architecture"
+    },
+    {
+      "id": "blog-1",
+      "description": "A person writing code on a laptop in a coffee shop",
+      "imageUrl": "https://picsum.photos/seed/blog1/800/450",
+      "imageHint": "developer coding"
+    },
+    {
+      "id": "blog-2",
+      "description": "A desk with a laptop, notebook, and coffee",
+      "imageUrl": "https://picsum.photos/seed/blog2/800/450",
+      "imageHint": "workspace desk"
+    },
+    {
+      "id": "blog-3",
+      "description": "Close-up of lines of code on a monitor",
+      "imageUrl": "https://picsum.photos/seed/blog3/800/450",
+      "imageHint": "code screen"
+    }
+  ]
 }
