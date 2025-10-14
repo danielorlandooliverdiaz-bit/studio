@@ -1,3 +1,6 @@
+
+"use client";
+
 import {
   Card,
   CardContent,
@@ -7,14 +10,21 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { resumeData } from "@/lib/resume-data";
-import { Globe, Mail, Github, Linkedin } from "lucide-react";
+import { Globe, Mail, Github, Linkedin, Download } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { BackToTop } from "@/components/layout/back-to-top";
 
 export default function ResumePage() {
+  
+  const handlePrint = () => {
+    window.print();
+  }
+
   return (
-    <div className="container mx-auto px-4 py-16">
-      <header className="text-center mb-12">
+    <>
+    <div className="container mx-auto px-4 py-16 print-container">
+      <header className="text-center mb-12 no-print">
         <h1 className="font-headline text-4xl md:text-5xl tracking-tighter glitch">
           <span aria-hidden="true">RESUME</span>
           RESUME
@@ -28,42 +38,45 @@ export default function ResumePage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column */}
         <div className="lg:col-span-1 space-y-8">
-          <Card className="border-primary/20">
+          <Card className="border-primary/20 print-card">
             <CardHeader>
-              <CardTitle className="text-primary text-glow">Contact</CardTitle>
+              <CardTitle className="text-primary text-glow print-text-glow print-text-primary">Contact</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center gap-4">
-                <Mail className="h-5 w-5 text-primary" />
+                <Mail className="h-5 w-5 text-primary print-text-primary" />
                 <a href={`mailto:${resumeData.contact.email}`} className="hover:text-primary transition-colors">
                   {resumeData.contact.email}
                 </a>
               </div>
               <div className="flex items-center gap-4">
-                <Globe className="h-5 w-5 text-primary" />
+                <Globe className="h-5 w-5 text-primary print-text-primary" />
                 <Link href={`https://${resumeData.contact.website}`} target="_blank" className="hover:text-primary transition-colors">
                   {resumeData.contact.website}
                 </Link>
               </div>
               <div className="flex items-center gap-4">
-                <Linkedin className="h-5 w-5 text-primary" />
+                <Linkedin className="h-5 w-5 text-primary print-text-primary" />
                 <Link href={`https://${resumeData.contact.linkedin}`} target="_blank" className="hover:text-primary transition-colors">
                   {resumeData.contact.linkedin}
                 </Link>
               </div>
               <div className="flex items-center gap-4">
-                <Github className="h-5 w-5 text-primary" />
+                <Github className="h-5 w-5 text-primary print-text-primary" />
                 <Link href={`https://${resumeData.contact.github}`} target="_blank" className="hover:text-primary transition-colors">
                   {resumeData.contact.github}
                 </Link>
               </div>
-               <Button className="w-full mt-4">Download CV</Button>
+               <Button className="w-full mt-4 no-print" onClick={handlePrint}>
+                <Download className="mr-2 h-4 w-4" />
+                Download CV
+              </Button>
             </CardContent>
           </Card>
 
-          <Card className="border-primary/20">
+          <Card className="border-primary/20 print-card">
             <CardHeader>
-              <CardTitle className="text-primary text-glow">Skills</CardTitle>
+              <CardTitle className="text-primary text-glow print-text-glow print-text-primary">Skills</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               {resumeData.skills.map((skill) => (
@@ -81,9 +94,9 @@ export default function ResumePage() {
             </CardContent>
           </Card>
 
-           <Card className="border-primary/20">
+           <Card className="border-primary/20 print-card">
             <CardHeader>
-              <CardTitle className="text-primary text-glow">Education</CardTitle>
+              <CardTitle className="text-primary text-glow print-text-glow print-text-primary">Education</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {resumeData.education.map((edu) => (
@@ -99,19 +112,19 @@ export default function ResumePage() {
 
         {/* Right Column */}
         <div className="lg:col-span-2 space-y-8">
-           <Card className="border-primary/20">
+           <Card className="border-primary/20 print-card">
             <CardHeader>
                <CardTitle className="text-2xl text-foreground">{resumeData.name}</CardTitle>
-               <CardDescription className="text-primary text-glow">{resumeData.title}</CardDescription>
+               <CardDescription className="text-primary text-glow print-text-glow print-text-primary">{resumeData.title}</CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground">{resumeData.summary}</p>
             </CardContent>
           </Card>
 
-          <Card className="border-primary/20">
+          <Card className="border-primary/20 print-card">
             <CardHeader>
-              <CardTitle className="text-primary text-glow">Experience</CardTitle>
+              <CardTitle className="text-primary text-glow print-text-glow print-text-primary">Experience</CardTitle>
             </CardHeader>
             <CardContent className="space-y-8">
               {resumeData.experience.map((exp) => (
@@ -136,5 +149,7 @@ export default function ResumePage() {
         </div>
       </div>
     </div>
+    <BackToTop />
+    </>
   );
 }

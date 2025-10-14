@@ -1,18 +1,21 @@
 
 "use client";
 
+import React, { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { getBlogArticleBySlug, getBlogArticles } from "@/lib/data";
+import Link from "next/link";
+import { Facebook, Linkedin, Twitter, ArrowLeft, ArrowRight } from "lucide-react";
 import { format } from "date-fns";
-import { useEffect, useState } from "react";
+
+import { getBlogArticleBySlug, getBlogArticles } from "@/lib/data";
 import type { BlogArticle } from "@/lib/definitions";
+import { linkify } from "@/lib/utils";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Facebook, Linkedin, Twitter } from "lucide-react";
-import Link from "next/link";
 import { BlogListItem } from "@/components/BlogListItem";
-import { linkify } from "@/lib/utils";
+import { BackToTop } from "@/components/layout/back-to-top";
 
 export default function BlogArticlePage({
   params,
@@ -22,6 +25,9 @@ export default function BlogArticlePage({
   const [article, setArticle] = useState<BlogArticle | undefined | null>(null);
   const [relatedArticles, setRelatedArticles] = useState<BlogArticle[]>([]);
   const [currentUrl, setCurrentUrl] = useState("");
+  const [prevArticle, setPrevArticle] = useState<BlogArticle | null>(null);
+  const [nextArticle, setNextArticle] = useState<BlogArticle | null>(null);
+
   const { slug } = params;
 
   useEffect(() => {
@@ -30,7 +36,7 @@ export default function BlogArticlePage({
     }
 
     const fetchData = async () => {
-      setArticle(null); // Set to null to show loading state
+      setArticle(null); 
       const data = await getBlogArticleBySlug(slug);
       setArticle(data);
 
@@ -40,6 +46,10 @@ export default function BlogArticlePage({
           .filter((a) => a.slug !== data.slug)
           .slice(0, 2);
         setRelatedArticles(related);
+        
+        const currentIndex = allArticles.findIndex(a => a.slug === slug);
+        setPrevArticle(currentIndex > 0 ? allArticles[currentIndex - 1] : null);
+        setNextArticle(currentIndex < allArticles.length - 1 ? allArticles[currentIndex + 1] : null);
       }
     };
     fetchData();
@@ -56,6 +66,7 @@ export default function BlogArticlePage({
   const shareText = `Check out this article: ${article.title}`;
 
   return (
+    <>
     <div className="container mx-auto px-4 py-16">
       <article className="max-w-3xl mx-auto">
         <header className="mb-8">
@@ -113,6 +124,27 @@ export default function BlogArticlePage({
 
       </article>
 
+      {(prevArticle || nextArticle) && (
+        <nav className="max-w-3xl mx-auto my-12 border-t pt-8 flex justify-between">
+          {prevArticle ? (
+            <Button asChild variant="outline">
+              <Link href={`/blog/${prevArticle.slug}`}>
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Previous Article
+              </Link>
+            </Button>
+          ) : <div />}
+          {nextArticle && (
+            <Button asChild variant="outline">
+              <Link href={`/blog/${nextArticle.slug}`}>
+                Next Article
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          )}
+        </nav>
+      )}
+
       {relatedArticles.length > 0 && (
           <aside className="mt-24 border-t pt-12">
             <h2 className="font-headline text-3xl font-bold text-center mb-12">Related Articles</h2>
@@ -124,5 +156,7 @@ export default function BlogArticlePage({
           </aside>
         )}
     </div>
+    <BackToTop />
+    </>
   );
 }

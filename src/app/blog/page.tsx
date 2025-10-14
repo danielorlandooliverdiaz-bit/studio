@@ -1,10 +1,27 @@
 
 "use client";
 
-import { BlogListItem } from "@/components/BlogListItem";
-import { getBlogArticles } from "@/lib/data";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { BlogArticle } from "@/lib/definitions";
+import { getBlogArticles } from "@/lib/data";
+import { BlogListItem } from "@/components/BlogListItem";
+import { Skeleton } from "@/components/ui/skeleton";
+
+function BlogPageSkeleton() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <div key={i} className="flex flex-col space-y-3">
+          <Skeleton className="h-[200px] w-full" />
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 export default function BlogPage() {
   const [articles, setArticles] = useState<BlogArticle[]>([]);
@@ -14,8 +31,11 @@ export default function BlogPage() {
     const fetchData = async () => {
       setLoading(true);
       const data = await getBlogArticles();
-      setArticles(data);
-      setLoading(false);
+      // Simulate network delay
+      setTimeout(() => {
+        setArticles(data);
+        setLoading(false);
+      }, 500);
     };
     fetchData();
   }, []);
@@ -32,7 +52,7 @@ export default function BlogPage() {
       </div>
       <div className="max-w-5xl mx-auto">
         {loading ? (
-            <p className="text-center">Loading articles...</p>
+            <BlogPageSkeleton />
         ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
               {articles.map((article) => (

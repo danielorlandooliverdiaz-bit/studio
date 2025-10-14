@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import { Space_Mono } from "next/font/google";
 import "./globals.css";
@@ -35,6 +36,7 @@ export default function RootLayout({
           defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
+          storageKey="kerkt-theme"
         >
           <AppGate>{children}</AppGate>
           <Toaster />

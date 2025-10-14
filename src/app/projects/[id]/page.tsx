@@ -1,10 +1,16 @@
 
+
 "use client";
 
+import React, { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { ExternalLink, Github, Facebook, Linkedin, Twitter } from "lucide-react";
 import { getProjectById } from "@/lib/data";
+import type { Project } from "@/lib/definitions";
+import { linkify } from "@/lib/utils";
+
 import {
   Carousel,
   CarouselContent,
@@ -14,11 +20,8 @@ import {
 } from "@/components/ui/carousel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Github } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useEffect, useState } from "react";
-import type { Project } from "@/lib/definitions";
-import { linkify } from "@/lib/utils";
+import { BackToTop } from "@/components/layout/back-to-top";
 
 export default function ProjectDetailPage({
   params,
@@ -26,8 +29,12 @@ export default function ProjectDetailPage({
   params: { id: string };
 }) {
   const [project, setProject] = useState<Project | undefined | null>(null);
+  const [currentUrl, setCurrentUrl] = useState("");
 
   useEffect(() => {
+     if (typeof window !== "undefined") {
+      setCurrentUrl(window.location.href);
+    }
     const fetchData = async () => {
       setProject(null); // Set to null to show loading state
       const data = await getProjectById(params.id);
@@ -44,9 +51,12 @@ export default function ProjectDetailPage({
   if (project === undefined) {
     notFound();
   }
+  
+  const shareText = `Check out this project: ${project.title}`;
 
 
   return (
+    <>
     <div className="container mx-auto px-4 py-16">
       <div className="grid lg:grid-cols-3 gap-12">
         <div className="lg:col-span-2">
@@ -119,8 +129,34 @@ export default function ProjectDetailPage({
               )}
             </CardContent>
           </Card>
+           <Card>
+            <CardHeader>
+              <CardTitle className="font-headline">Share</CardTitle>
+            </CardHeader>
+            <CardContent>
+               <div className="flex justify-center items-center space-x-2">
+                <Button variant="outline" size="icon" asChild>
+                    <Link href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(shareText)}`} target="_blank">
+                        <Twitter className="h-5 w-5" />
+                    </Link>
+                </Button>
+                <Button variant="outline" size="icon" asChild>
+                    <Link href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(currentUrl)}`} target="_blank">
+                        <Linkedin className="h-5 w-5" />
+                    </Link>
+                </Button>
+                 <Button variant="outline" size="icon" asChild>
+                    <Link href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`} target="_blank">
+                        <Facebook className="h-5 w-5" />
+                    </Link>
+                </Button>
+            </div>
+            </CardContent>
+          </Card>
         </aside>
       </div>
     </div>
+    <BackToTop />
+    </>
   );
 }
