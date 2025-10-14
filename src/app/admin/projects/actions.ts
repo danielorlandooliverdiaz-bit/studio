@@ -17,7 +17,6 @@ const formSchema = z.object({
 });
 
 export async function createProject(
-  id: string, // Unused, but kept for signature consistency with updateProject
   values: z.infer<typeof formSchema>
 ) {
   const validatedFields = formSchema.safeParse(values);
@@ -27,7 +26,7 @@ export async function createProject(
   
   const { techStack, imageUrls, ...rest } = validatedFields.data;
 
-  addProject({
+  const newProject = addProject({
     ...rest,
     techStack: techStack.split(',').map(t => t.trim()),
     imageUrls: imageUrls ? imageUrls.split(',').map(t => t.trim()) : [],
@@ -35,6 +34,7 @@ export async function createProject(
 
   revalidatePath("/admin/projects");
   revalidatePath("/projects");
+  revalidatePath(`/projects/${newProject.id}`);
 
   return { success: true, message: "Project created." };
 }

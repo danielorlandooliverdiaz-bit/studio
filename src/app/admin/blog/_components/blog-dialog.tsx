@@ -70,7 +70,7 @@ export function BlogDialog({ isOpen, setIsOpen, article }: BlogDialogProps) {
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     const result = article
       ? await updateBlogArticle(article.slug, values)
-      : await createBlogArticle(values.slug, values);
+      : await createBlogArticle(values);
 
     if (result.success) {
       toast({ title: `Article ${article ? "updated" : "created"} successfully` });

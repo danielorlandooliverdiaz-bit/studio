@@ -1,3 +1,4 @@
+
 "use client";
 
 import { notFound } from "next/navigation";
@@ -27,6 +28,7 @@ export default function ProjectDetailPage({
 
   useEffect(() => {
     const fetchData = async () => {
+      setProject(null); // Set to null to show loading state
       const data = await getProjectById(params.id);
       setProject(data);
     };

@@ -14,7 +14,6 @@ const formSchema = z.object({
 });
 
 export async function createBlogArticle(
-  slug: string, // Unused, but kept for signature consistency
   values: z.infer<typeof formSchema>
 ) {
   const validatedFields = formSchema.safeParse(values);
@@ -33,6 +32,7 @@ export async function createBlogArticle(
   
   revalidatePath("/admin/blog");
   revalidatePath("/blog");
+  revalidatePath(`/blog/${newArticle.slug}`);
 
   return { success: true, message: "Article created." };
 }

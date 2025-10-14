@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -49,33 +50,35 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      title: project?.title || "",
-      description: project?.description || "",
-      longDescription: project?.longDescription || "",
-      techStack: project?.techStack.join(", ") || "",
-      imageUrl: project?.imageUrl || "",
-      imageUrls: project?.imageUrls.join(", ") || "",
-      liveDemoUrl: project?.liveDemoUrl || "",
-      repoUrl: project?.repoUrl || "",
+      title: "",
+      description: "",
+      longDescription: "",
+      techStack: "",
+      imageUrl: "",
+      imageUrls: "",
+      liveDemoUrl: "",
+      repoUrl: "",
     },
   });
 
   React.useEffect(() => {
-    form.reset({
-      title: project?.title || "",
-      description: project?.description || "",
-      longDescription: project?.longDescription || "",
-      techStack: project?.techStack.join(", ") || "",
-      imageUrl: project?.imageUrl || "",
-      imageUrls: project?.imageUrls.join(", ") || "",
-      liveDemoUrl: project?.liveDemoUrl || "",
-      repoUrl: project?.repoUrl || "",
-    });
+    if (isOpen) {
+        form.reset({
+            title: project?.title || "",
+            description: project?.description || "",
+            longDescription: project?.longDescription || "",
+            techStack: project?.techStack.join(", ") || "",
+            imageUrl: project?.imageUrl || "",
+            imageUrls: project?.imageUrls.join(", ") || "",
+            liveDemoUrl: project?.liveDemoUrl || "",
+            repoUrl: project?.repoUrl || "",
+        });
+    }
   }, [project, form, isOpen]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    const action = project ? updateProject : createProject;
-    const result = await action(project?.id as string, values);
+    const action = project ? updateProject.bind(null, project.id) : createProject;
+    const result = await action(values);
 
     if (result.success) {
       toast({ title: `Project ${project ? "updated" : "created"} successfully` });

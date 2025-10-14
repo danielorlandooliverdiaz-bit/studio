@@ -1,3 +1,4 @@
+
 "use client";
 
 import { ProjectCard } from "@/components/ProjectCard";
@@ -30,15 +31,15 @@ export default function ProjectsPage() {
           development.
         </p>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {loading ? (
-            <p>Loading projects...</p>
-        ) : (
-            projects.map((project) => (
+      {loading ? (
+        <p className="text-center">Loading projects...</p>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {projects.map((project) => (
                 <ProjectCard key={project.id} project={project} />
-            ))
-        )}
-      </div>
+            ))}
+        </div>
+      )}
     </div>
   );
 }

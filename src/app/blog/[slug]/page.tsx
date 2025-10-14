@@ -29,6 +29,7 @@ export default function BlogArticlePage({
     }
 
     const fetchData = async () => {
+      setArticle(null); // Set to null to show loading state
       const data = await getBlogArticleBySlug(slug);
       setArticle(data);
 
