@@ -1,13 +1,10 @@
 
-"use client";
-
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, Github, Facebook, Linkedin, Twitter } from "lucide-react";
 import { getProjectById } from "@/lib/data";
-import type { Project } from "@/lib/definitions";
 import { linkify } from "@/lib/utils";
 
 import {
@@ -22,35 +19,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BackToTop } from "@/components/layout/back-to-top";
 
-export default function ProjectDetailPage({
+export default async function ProjectDetailPage({
   params,
 }: {
   params: { id: string };
 }) {
-  const [project, setProject] = useState<Project | undefined | null>(null);
-  const [currentUrl, setCurrentUrl] = useState("");
+  const project = await getProjectById(params.id);
 
-  useEffect(() => {
-     if (typeof window !== "undefined") {
-      setCurrentUrl(window.location.href);
-    }
-    const fetchData = async () => {
-      setProject(null); // Set to null to show loading state
-      const data = await getProjectById(params.id);
-      setProject(data);
-    };
-    fetchData();
-  }, [params.id]);
-
-
-  if (project === null) {
-    return <div className="container mx-auto px-4 py-16 text-center">Loading project...</div>;
-  }
-
-  if (project === undefined) {
+  if (!project) {
     notFound();
   }
   
+  const shareUrl = `/projects/${params.id}`;
   const shareText = `Check out this project: ${project.title}`;
 
 
@@ -135,17 +115,17 @@ export default function ProjectDetailPage({
             <CardContent>
                <div className="flex justify-center items-center space-x-2">
                 <Button variant="outline" size="icon" asChild>
-                    <Link href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(shareText)}`} target="_blank">
+                    <Link href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`} target="_blank">
                         <Twitter className="h-5 w-5" />
                     </Link>
                 </Button>
                 <Button variant="outline" size="icon" asChild>
-                    <Link href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(currentUrl)}`} target="_blank">
+                    <Link href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(shareUrl)}`} target="_blank">
                         <Linkedin className="h-5 w-5" />
                     </Link>
                 </Button>
                  <Button variant="outline" size="icon" asChild>
-                    <Link href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`} target="_blank">
+                    <Link href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank">
                         <Facebook className="h-5 w-5" />
                     </Link>
                 </Button>

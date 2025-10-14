@@ -1,7 +1,5 @@
 
-"use client";
-
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,60 +7,38 @@ import { Facebook, Linkedin, Twitter, ArrowLeft, ArrowRight } from "lucide-react
 import { format } from "date-fns";
 
 import { getBlogArticleBySlug, getBlogArticles } from "@/lib/data";
-import type { BlogArticle } from "@/lib/definitions";
 import { linkify } from "@/lib/utils";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { BlogListItem } from "@/components/BlogListItem";
 import { BackToTop } from "@/components/layout/back-to-top";
+import { resumeData } from "@/lib/resume-data";
 
-export default function BlogArticlePage({
+export default async function BlogArticlePage({
   params,
 }: {
   params: { slug: string };
 }) {
-  const [article, setArticle] = useState<BlogArticle | undefined | null>(null);
-  const [relatedArticles, setRelatedArticles] = useState<BlogArticle[]>([]);
-  const [currentUrl, setCurrentUrl] = useState("");
-  const [prevArticle, setPrevArticle] = useState<BlogArticle | null>(null);
-  const [nextArticle, setNextArticle] = useState<BlogArticle | null>(null);
-
   const { slug } = params;
+  const article = await getBlogArticleBySlug(slug);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      setCurrentUrl(window.location.href);
-    }
-
-    const fetchData = async () => {
-      setArticle(null); 
-      const data = await getBlogArticleBySlug(slug);
-      setArticle(data);
-
-      if (data) {
-        const allArticles = await getBlogArticles();
-        const related = allArticles
-          .filter((a) => a.slug !== data.slug)
-          .slice(0, 2);
-        setRelatedArticles(related);
-        
-        const currentIndex = allArticles.findIndex(a => a.slug === slug);
-        setPrevArticle(currentIndex > 0 ? allArticles[currentIndex - 1] : null);
-        setNextArticle(currentIndex < allArticles.length - 1 ? allArticles[currentIndex + 1] : null);
-      }
-    };
-    fetchData();
-  }, [slug]);
-
-  if (article === null) {
-    return <div className="container mx-auto px-4 py-16 text-center">Loading article...</div>
-  }
-
-  if (article === undefined) {
+  if (!article) {
     notFound();
   }
 
+  const allArticles = await getBlogArticles();
+  const related = allArticles
+    .filter((a) => a.slug !== article.slug)
+    .slice(0, 2);
+  
+  const currentIndex = allArticles.findIndex(a => a.slug === slug);
+  const prevArticle = currentIndex > 0 ? allArticles[currentIndex - 1] : null;
+  const nextArticle = currentIndex < allArticles.length - 1 ? allArticles[currentIndex + 1] : null;
+
+  // Since we are on the server, we can't know the full URL for sharing.
+  // We'll use a placeholder or a partial path. Most sharing services handle this.
+  const shareUrl = `/blog/${slug}`;
   const shareText = `Check out this article: ${article.title}`;
 
   return (
@@ -73,14 +49,15 @@ export default function BlogArticlePage({
           <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tighter mb-4">
             {article.title}
           </h1>
+
           <div className="flex items-center space-x-4 text-muted-foreground">
              <div className="flex items-center gap-3">
               <Avatar>
-                <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-                <AvatarFallback>CN</AvatarFallback>
+                <AvatarImage src="https://github.com/shadcn.png" alt={resumeData.name} />
+                <AvatarFallback>{resumeData.name.charAt(0)}</AvatarFallback>
               </Avatar>
               <div className="text-sm">
-                <p className="font-medium text-foreground">Author Name</p>
+                <p className="font-medium text-foreground">{resumeData.name}</p>
                 <p>Published on {format(new Date(article.publishedAt), "MMMM d, yyyy")}</p>
               </div>
             </div>
@@ -105,17 +82,17 @@ export default function BlogArticlePage({
             <h3 className="text-lg font-semibold text-center mb-4">Share this article</h3>
             <div className="flex justify-center items-center space-x-2">
                 <Button variant="outline" size="icon" asChild>
-                    <Link href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(shareText)}`} target="_blank">
+                    <Link href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`} target="_blank">
                         <Twitter className="h-5 w-5" />
                     </Link>
                 </Button>
                 <Button variant="outline" size="icon" asChild>
-                    <Link href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(currentUrl)}`} target="_blank">
+                    <Link href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(shareUrl)}`} target="_blank">
                         <Linkedin className="h-5 w-5" />
                     </Link>
                 </Button>
                  <Button variant="outline" size="icon" asChild>
-                    <Link href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`} target="_blank">
+                    <Link href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank">
                         <Facebook className="h-5 w-5" />
                     </Link>
                 </Button>
@@ -145,12 +122,12 @@ export default function BlogArticlePage({
         </nav>
       )}
 
-      {relatedArticles.length > 0 && (
+      {related.length > 0 && (
           <aside className="mt-24 border-t pt-12">
             <h2 className="font-headline text-3xl font-bold text-center mb-12">Related Articles</h2>
             <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12">
-              {relatedArticles.map((related) => (
-                <BlogListItem key={related.slug} article={related} />
+              {related.map((relatedArticle) => (
+                <BlogListItem key={relatedArticle.slug} article={relatedArticle} />
               ))}
             </div>
           </aside>
