@@ -31,16 +31,17 @@ export default function ProjectDetailPage({
       setProject(data);
     };
     fetchData();
-  }, [params]);
+  }, [params.id]);
 
+
+  if (project === null) {
+    return <div className="container mx-auto px-4 py-16 text-center">Loading project...</div>;
+  }
 
   if (project === undefined) {
     notFound();
   }
 
-  if (project === null) {
-    return <div className="container mx-auto px-4 py-16 text-center">Loading project...</div>;
-  }
 
   return (
     <div className="container mx-auto px-4 py-16">

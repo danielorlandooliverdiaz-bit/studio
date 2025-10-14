@@ -20,14 +20,14 @@ export default function BlogArticlePage({
       setArticle(data);
     };
     fetchData();
-  }, [params]);
+  }, [params.slug]);
+
+  if (article === null) {
+    return <div className="container mx-auto px-4 py-16 text-center">Loading article...</div>
+  }
 
   if (article === undefined) {
     notFound();
-  }
-  
-  if (article === null) {
-    return <div className="container mx-auto px-4 py-16 text-center">Loading article...</div>
   }
 
   return (

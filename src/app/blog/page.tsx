@@ -11,6 +11,7 @@ export default function BlogPage() {
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       const data = await getBlogArticles();
       setArticles(data);
       setLoading(false);

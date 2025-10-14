@@ -11,6 +11,7 @@ export default function AdminProjectsPage() {
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       const data = await getProjects();
       setProjects(data);
       setLoading(false);
