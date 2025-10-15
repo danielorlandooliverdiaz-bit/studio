@@ -3,7 +3,8 @@
 
 import * as z from "zod";
 import { revalidatePath } from "next/cache";
-import { addBlogArticle, editBlogArticle, removeBlogArticle } from "@/lib/data";
+import { deleteDoc, doc, setDoc } from "firebase/firestore";
+import { firestore } from "@/firebase/admin-config";
 
 const formSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -21,20 +22,26 @@ export async function createBlogArticle(
     return { success: false, message: "Invalid data provided." };
   }
   
-  const newArticle = addBlogArticle({
-    ...validatedFields.data,
-    publishedAt: new Date().toISOString(),
-  });
+  try {
+    const articleRef = doc(firestore, "blog", validatedFields.data.slug);
+    await setDoc(articleRef, {
+      ...validatedFields.data,
+      publishedAt: new Date().toISOString(),
+    });
 
-  if (!newArticle) {
-    return { success: false, message: "An article with this slug already exists." };
+    revalidatePath("/admin/blog");
+    revalidatePath("/blog");
+    revalidatePath(`/blog/${validatedFields.data.slug}`);
+
+    return { success: true, message: "Article created." };
+  } catch(error) {
+    console.error("Error creating article:", error);
+    // This is a simplified check. In a real app, you'd check for a specific error code.
+    if ((error as any).message?.includes("already exists")) {
+        return { success: false, message: "An article with this slug already exists." };
+    }
+    return { success: false, message: "Failed to create article." };
   }
-  
-  revalidatePath("/admin/blog");
-  revalidatePath("/blog");
-  revalidatePath(`/blog/${newArticle.slug}`);
-
-  return { success: true, message: "Article created." };
 }
 
 export async function updateBlogArticle(
@@ -48,17 +55,19 @@ export async function updateBlogArticle(
 
   const { slug: newSlug, ...rest } = validatedFields.data;
 
-  const updatedArticle = editBlogArticle(slug, rest);
+  try {
+    const articleRef = doc(firestore, 'blog', slug);
+    await setDoc(articleRef, rest, { merge: true });
 
-  if (!updatedArticle) {
-    return { success: false, message: "Article not found." };
+    revalidatePath("/admin/blog");
+    revalidatePath(`/blog/${slug}`);
+    revalidatePath(`/blog`);
+
+    return { success: true, message: "Article updated." };
+  } catch(error) {
+    console.error("Error updating article:", error);
+    return { success: false, message: "Failed to update article." };
   }
-  
-  revalidatePath("/admin/blog");
-  revalidatePath(`/blog/${slug}`);
-  revalidatePath(`/blog`);
-
-  return { success: true, message: "Article updated." };
 }
 
 export async function deleteBlogArticle(slug: string) {
@@ -66,14 +75,15 @@ export async function deleteBlogArticle(slug: string) {
     return { success: false, message: "Article slug is required." };
   }
   
-  const success = removeBlogArticle(slug);
-
-  if (!success) {
-      return { success: false, message: "Article not found." };
-  }
-
-  revalidatePath("/admin/blog");
-  revalidatePath("/blog");
+  try {
+    await deleteDoc(doc(firestore, 'blog', slug));
+    
+    revalidatePath("/admin/blog");
+    revalidatePath("/blog");
   
-  return { success: true, message: "Article deleted." };
+    return { success: true, message: "Article deleted." };
+  } catch(error) {
+    console.error("Error deleting article:", error);
+    return { success: false, message: "Failed to delete article." };
+  }
 }

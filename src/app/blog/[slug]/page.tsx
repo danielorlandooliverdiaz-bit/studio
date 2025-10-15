@@ -5,15 +5,53 @@ import Image from "next/image";
 import Link from "next/link";
 import { Facebook, Linkedin, Twitter, ArrowLeft, ArrowRight } from "lucide-react";
 import { format } from "date-fns";
-
-import { getBlogArticleBySlug, getBlogArticles } from "@/lib/data";
 import { linkify } from "@/lib/utils";
+import type { BlogArticle } from "@/lib/definitions";
+import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from "firebase/firestore";
+import { firestore } from "@/firebase/admin-config";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { BlogListItem } from "@/components/BlogListItem";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { resumeData } from "@/lib/resume-data";
+
+async function getBlogArticleBySlug(slug: string): Promise<BlogArticle | undefined> {
+    const docRef = doc(firestore, 'blog', slug);
+    const docSnap = await getDoc(docRef);
+
+    if (!docSnap.exists()) {
+        return undefined;
+    }
+
+    return docSnap.data() as BlogArticle;
+}
+
+async function getRelatedAndNavigationArticles(currentSlug: string, publishedAt: string) {
+    const articlesCollection = collection(firestore, 'blog');
+    
+    // Related: 2 other articles, not the current one
+    const relatedQuery = query(articlesCollection, where("slug", "!=", currentSlug), limit(2));
+
+    // Prev: 1 article published before current one
+    const prevQuery = query(articlesCollection, where("publishedAt", "<", publishedAt), orderBy("publishedAt", "desc"), limit(1));
+    
+    // Next: 1 article published after current one
+    const nextQuery = query(articlesCollection, where("publishedAt", ">", publishedAt), orderBy("publishedAt", "asc"), limit(1));
+
+    const [relatedSnap, prevSnap, nextSnap] = await Promise.all([
+        getDocs(relatedQuery),
+        getDocs(prevQuery),
+        getDocs(nextQuery)
+    ]);
+
+    const related = relatedSnap.docs.map(doc => doc.data() as BlogArticle);
+    const prevArticle = prevSnap.empty ? null : prevSnap.docs[0].data() as BlogArticle;
+    const nextArticle = nextSnap.empty ? null : nextSnap.docs[0].data() as BlogArticle;
+
+    return { related, prevArticle, nextArticle };
+}
+
 
 export default async function BlogArticlePage({
   params,
@@ -27,17 +65,8 @@ export default async function BlogArticlePage({
     notFound();
   }
 
-  const allArticles = await getBlogArticles();
-  const related = allArticles
-    .filter((a) => a.slug !== article.slug)
-    .slice(0, 2);
+  const { related, prevArticle, nextArticle } = await getRelatedAndNavigationArticles(slug, article.publishedAt);
   
-  const currentIndex = allArticles.findIndex(a => a.slug === slug);
-  const prevArticle = currentIndex > 0 ? allArticles[currentIndex - 1] : null;
-  const nextArticle = currentIndex < allArticles.length - 1 ? allArticles[currentIndex + 1] : null;
-
-  // Since we are on the server, we can't know the full URL for sharing.
-  // We'll use a placeholder or a partial path. Most sharing services handle this.
   const shareUrl = `/blog/${slug}`;
   const shareText = `Check out this article: ${article.title}`;
 

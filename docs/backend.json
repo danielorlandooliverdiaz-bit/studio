@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A portfolio project.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the project."
+        },
+        "description": {
+          "type": "string",
+          "description": "A short description of the project."
+        },
+        "longDescription": {
+          "type": "string",
+          "description": "A long, detailed description of the project (supports HTML)."
+        },
+        "techStack": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of technologies used in the project."
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL for the main project image."
+        },
+        "imageUrls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": "A list of URLs for the project gallery images."
+        },
+        "liveDemoUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL for the live demo."
+        },
+        "repoUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL for the code repository."
+        },
+        "order": {
+            "type": "number",
+            "description": "The display order of the project."
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time"
+        }
+      },
+      "required": ["title", "description", "longDescription", "techStack", "imageUrl", "createdAt", "order"]
+    },
+    "BlogArticle": {
+        "title": "Blog Article",
+        "description": "A blog article.",
+        "type": "object",
+        "properties": {
+            "title": {
+                "type": "string"
+            },
+            "slug": {
+                "type": "string"
+            },
+            "extract": {
+                "type": "string"
+            },
+            "content": {
+                "type": "string"
+            },
+            "imageUrl": {
+                "type": "string",
+                "format": "uri"
+            },
+            "publishedAt": {
+                "type": "string",
+                "format": "date-time"
+            }
+        },
+        "required": ["title", "slug", "extract", "content", "imageUrl", "publishedAt"]
+    },
+    "GuestbookEntry": {
+        "title": "Guestbook Entry",
+        "description": "An entry in the guestbook.",
+        "type": "object",
+        "properties": {
+            "name": {
+                "type": "string"
+            },
+            "message": {
+                "type": "string"
+            },
+            "createdAt": {
+                "type": "string",
+                "format": "date-time"
+            }
+        },
+        "required": ["name", "message", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["anonymous"]
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/Project"
+      },
+      "description": "Stores individual portfolio projects."
+    },
+    "/blog/{articleSlug}": {
+        "schema": {
+            "$ref": "#/entities/BlogArticle"
+        },
+        "description": "Stores individual blog articles."
+    },
+    "/guestbook/{entryId}": {
+        "schema": {
+            "$ref": "#/entities/GuestbookEntry"
+        },
+        "description": "Stores individual guestbook entries."
+    }
+  }
+}

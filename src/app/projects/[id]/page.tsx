@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, Github, Facebook, Linkedin, Twitter } from "lucide-react";
-import { getProjectById } from "@/lib/data";
 import { linkify } from "@/lib/utils";
+import type { Project } from "@/lib/definitions";
+import { doc, getDoc } from "firebase/firestore";
+import { firestore } from "@/firebase/admin-config";
 
 import {
   Carousel,
@@ -18,6 +20,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BackToTop } from "@/components/layout/back-to-top";
+
+async function getProjectById(id: string): Promise<Project | undefined> {
+    const docRef = doc(firestore, 'projects', id);
+    const docSnap = await getDoc(docRef);
+
+    if (!docSnap.exists()) {
+        return undefined;
+    }
+
+    return { id: docSnap.id, ...docSnap.data() } as Project;
+}
+
 
 export default async function ProjectDetailPage({
   params,
@@ -48,7 +62,7 @@ export default async function ProjectDetailPage({
 
           <Carousel className="w-full mb-8 rounded-lg overflow-hidden shadow-lg">
             <CarouselContent>
-              {project.imageUrls.map((url, index) => (
+              {project.imageUrls && project.imageUrls.map((url, index) => (
                 <CarouselItem key={index}>
                   <div className="relative h-96">
                     <Image
@@ -77,7 +91,7 @@ export default async function ProjectDetailPage({
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
-                {project.techStack.map((tech) => (
+                {project.techStack && project.techStack.map((tech) => (
                   <Badge key={tech} variant="secondary" className="text-sm">
                     {tech}
                   </Badge>

@@ -1,4 +1,6 @@
 
+import { Timestamp } from "firebase/firestore";
+
 export type Project = {
   id: string;
   title: string;
@@ -9,6 +11,8 @@ export type Project = {
   imageUrls: string[];
   liveDemoUrl?: string;
   repoUrl?: string;
+  order: number;
+  createdAt: Timestamp;
 };
 
 export type BlogArticle = {
@@ -57,5 +61,5 @@ export type GuestbookEntry = {
     id: string;
     name: string;
     message: string;
-    createdAt: string;
+    createdAt: string; // Stored as ISO string on client, but can be Timestamp from server
 };

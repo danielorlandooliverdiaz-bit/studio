@@ -1,23 +1,34 @@
 
 "use client";
 
-import { getProjects } from "@/lib/data";
 import { ProjectsDataTable } from "./_components/projects-data-table";
 import { useEffect, useState } from "react";
 import type { Project } from "@/lib/definitions";
+import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { firestore } from "@/firebase/client-config";
 
 export default function AdminProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      const data = await getProjects();
-      setProjects(data);
-      setLoading(false);
-    };
-    fetchData();
+    setLoading(true);
+    const projectsCollection = collection(firestore, 'projects');
+    const q = query(projectsCollection, orderBy("order", "asc"));
+    
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        const data: Project[] = [];
+        querySnapshot.forEach((doc) => {
+            data.push({ id: doc.id, ...doc.data() } as Project);
+        });
+        setProjects(data);
+        setLoading(false);
+    }, (error) => {
+        console.error("Error fetching projects:", error);
+        setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
   return (

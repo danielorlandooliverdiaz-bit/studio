@@ -1,0 +1,39 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isUserAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return request.auth.token.role == "admin";
+    }
+    
+    // PUBLIC: Anyone can read.
+    // ADMIN: Only admins can write.
+    match /projects/{projectId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // PUBLIC: Anyone can read.
+    // ADMIN: Only admins can write (create, update, delete).
+    match /blog/{articleSlug} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // PUBLIC: Anyone can read.
+    // AUTHENTICATED: Authenticated users can create new entries.
+    // ADMIN: Admins can delete entries.
+    match /guestbook/{entryId} {
+      allow read: if true;
+      allow create: if isUserAuthenticated();
+      allow delete: if isAdmin();
+      allow update: if false; // Entries cannot be updated
+    }
+  }
+}

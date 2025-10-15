@@ -3,9 +3,10 @@
 
 import React, { useEffect, useState } from "react";
 import type { BlogArticle } from "@/lib/definitions";
-import { getBlogArticles } from "@/lib/data";
 import { BlogListItem } from "@/components/BlogListItem";
 import { Skeleton } from "@/components/ui/skeleton";
+import { collection, getDocs, orderBy, query } from "firebase/firestore";
+import { firestore } from "@/firebase/client-config";
 
 function BlogPageSkeleton() {
   return (
@@ -30,12 +31,16 @@ export default function BlogPage() {
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      const data = await getBlogArticles();
-      // Simulate network delay
-      setTimeout(() => {
+      const blogCollection = collection(firestore, 'blog');
+      const q = query(blogCollection, orderBy("publishedAt", "desc"));
+      const snapshot = await getDocs(q);
+
+      if (!snapshot.empty) {
+        const data = snapshot.docs.map(doc => doc.data() as BlogArticle);
         setArticles(data);
-        setLoading(false);
-      }, 500);
+      }
+      
+      setLoading(false);
     };
     fetchData();
   }, []);

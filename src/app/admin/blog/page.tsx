@@ -1,23 +1,34 @@
 
 "use client";
 
-import { getBlogArticles } from "@/lib/data";
 import { BlogDataTable } from "./_components/blog-data-table";
 import { useEffect, useState } from "react";
 import type { BlogArticle } from "@/lib/definitions";
+import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { firestore } from "@/firebase/client-config";
 
 export default function AdminBlogPage() {
   const [articles, setArticles] = useState<BlogArticle[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      const data = await getBlogArticles();
-      setArticles(data);
-      setLoading(false);
-    };
-    fetchData();
+    setLoading(true);
+    const blogCollection = collection(firestore, 'blog');
+    const q = query(blogCollection, orderBy("publishedAt", "desc"));
+    
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        const data: BlogArticle[] = [];
+        querySnapshot.forEach((doc) => {
+            data.push(doc.data() as BlogArticle);
+        });
+        setArticles(data);
+        setLoading(false);
+    }, (error) => {
+        console.error("Error fetching articles:", error);
+        setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
 

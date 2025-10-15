@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { useToast } from "@/hooks/use-toast";
 import { Terminal } from "lucide-react";
+import { FirebaseProvider } from "@/firebase/client-provider";
 
 export type UserRole = "admin" | "guest";
 const SESSION_DURATION = 5 * 60 * 1000; // 5 minutes
@@ -156,16 +157,18 @@ export function AppGate({ children }: { children: React.ReactNode }) {
 
   return (
     <AppContext.Provider value={contextValue}>
-      {!isAuthenticated ? (
-        <AuthGate onAuthenticated={handleAuthenticated} />
-      ) : (
-        <div className="relative flex min-h-screen flex-col bg-grid-white/[0.05]">
-          <div className="scanlines" />
-          <SiteHeader />
-          <div className="flex-1">{children}</div>
-          <SiteFooter />
-        </div>
-      )}
+       <FirebaseProvider>
+        {!isAuthenticated ? (
+          <AuthGate onAuthenticated={handleAuthenticated} />
+        ) : (
+          <div className="relative flex min-h-screen flex-col bg-grid-white/[0.05]">
+            <div className="scanlines" />
+            <SiteHeader />
+            <div className="flex-1">{children}</div>
+            <SiteFooter />
+          </div>
+        )}
+      </FirebaseProvider>
     </AppContext.Provider>
   );
 }

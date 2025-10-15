@@ -3,8 +3,9 @@
 
 import * as z from "zod";
 import { revalidatePath } from "next/cache";
-import { addGuestbookEntry } from "@/lib/data";
 import { moderateGuestbookEntry } from "@/ai/flows/moderate-guestbook";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { firestore } from "@/firebase/admin-config";
 
 const formSchema = z.object({
   name: z.string().min(2).max(50),
@@ -33,14 +34,27 @@ export async function handleGuestbookForm(values: z.infer<typeof formSchema>) {
     };
   }
 
-  // If appropriate, add to the guestbook
-  addGuestbookEntry({ name, message });
+  try {
+    // If appropriate, add to the guestbook
+    const guestbookCollection = collection(firestore, 'guestbook');
+    await addDoc(guestbookCollection, {
+      name,
+      message,
+      createdAt: serverTimestamp(),
+    });
 
-  // Revalidate the path to show the new entry
-  revalidatePath("/guestbook");
+    // Revalidate the path to show the new entry
+    revalidatePath("/guestbook");
 
-  return {
-    success: true,
-    message: "Message added successfully!",
-  };
+    return {
+      success: true,
+      message: "Message added successfully!",
+    };
+  } catch (error) {
+    console.error("Error adding guestbook entry:", error);
+    return {
+      success: false,
+      message: "Failed to add guestbook entry."
+    }
+  }
 }
