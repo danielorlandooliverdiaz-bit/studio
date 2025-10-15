@@ -8,10 +8,16 @@ import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
 // Export the hooks and providers from their respective files
 export * from './provider';
 
-const firebaseConfig: FirebaseOptions = JSON.parse(process.env.NEXT_PUBLIC_FIREBASE_CONFIG || '{}');
+// This is a placeholder config. The actual config will be set in the environment variables.
+const firebaseConfigString = process.env.NEXT_PUBLIC_FIREBASE_CONFIG;
+if (!firebaseConfigString) {
+    console.error("Firebase config not found in environment variables. Please set NEXT_PUBLIC_FIREBASE_CONFIG.");
+}
+const firebaseConfig: FirebaseOptions = firebaseConfigString ? JSON.parse(firebaseConfigString) : {};
+
 
 function initializeFirebase() {
-  if (typeof window === 'undefined') {
+  if (typeof window === 'undefined' || !firebaseConfig.apiKey) {
     return {
       firebaseApp: null,
       firestore: null,
