@@ -5,14 +5,17 @@ import React, { useEffect, useState, useCallback } from "react";
 import type { GuestbookEntry as GuestbookEntryType } from "@/lib/definitions";
 import { GuestbookForm } from "./_components/guestbook-form";
 import { GuestbookList } from "./_components/guestbook-list";
-import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
-import { firestore } from "@/firebase/client-config";
+import { collection, onSnapshot, orderBy, query, Timestamp } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
 
 export default function GuestbookPage() {
   const [entries, setEntries] = useState<GuestbookEntryType[]>([]);
   const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
 
-  const fetchEntries = useCallback(() => {
+  useEffect(() => {
+    if (!firestore) return;
+
     setLoading(true);
     const guestbookCollection = collection(firestore, 'guestbook');
     const q = query(guestbookCollection, orderBy("createdAt", "desc"));
@@ -21,12 +24,16 @@ export default function GuestbookPage() {
       const data: GuestbookEntryType[] = [];
       querySnapshot.forEach((doc) => {
         const entry = doc.data();
+        // Firestore Timestamps need to be converted to be serializable
+        const createdAt = entry.createdAt instanceof Timestamp 
+          ? entry.createdAt.toDate().toISOString() 
+          : new Date().toISOString();
+
         data.push({
           id: doc.id,
           name: entry.name,
           message: entry.message,
-          // Convert Firestore Timestamp to ISO string if needed
-          createdAt: entry.createdAt?.toDate ? entry.createdAt.toDate().toISOString() : new Date().toISOString(),
+          createdAt: createdAt,
         });
       });
       setEntries(data);
@@ -37,12 +44,7 @@ export default function GuestbookPage() {
     });
 
     return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    const unsubscribe = fetchEntries();
-    return () => unsubscribe();
-  }, [fetchEntries]);
+  }, [firestore]);
 
 
   return (
@@ -57,7 +59,7 @@ export default function GuestbookPage() {
       </div>
 
       <div className="max-w-2xl mx-auto grid grid-cols-1 gap-12">
-        <GuestbookForm onEntryAdded={() => {}} />
+        <GuestbookForm />
         <GuestbookList entries={entries} loading={loading} />
       </div>
     </div>

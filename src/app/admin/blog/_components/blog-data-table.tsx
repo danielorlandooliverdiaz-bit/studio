@@ -25,14 +25,17 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { deleteBlogArticle } from "../actions";
 import { BlogDialog } from "./blog-dialog";
 import { format } from "date-fns";
+import { useFirestore } from "@/firebase";
+import { deleteDoc, doc } from "firebase/firestore";
+import { revalidateBlogPaths } from "../actions";
 
 export function BlogDataTable({ data }: { data: BlogArticle[] }) {
   const [isBlogDialogOpen, setIsBlogDialogOpen] = React.useState(false);
   const [selectedArticle, setSelectedArticle] = React.useState<BlogArticle | null>(null);
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const handleEdit = (article: BlogArticle) => {
     setSelectedArticle(article);
@@ -45,11 +48,14 @@ export function BlogDataTable({ data }: { data: BlogArticle[] }) {
   };
 
   const handleDelete = async (slug: string) => {
-    const result = await deleteBlogArticle(slug);
-    if (result.success) {
+    if (!firestore) return;
+    try {
+      await deleteDoc(doc(firestore, 'blog', slug));
+      await revalidateBlogPaths();
       toast({ title: "Article deleted successfully" });
-    } else {
-      toast({ variant: "destructive", title: "Error", description: result.message });
+    } catch (error) {
+      console.error("Error deleting article: ", error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to delete article." });
     }
   };
 

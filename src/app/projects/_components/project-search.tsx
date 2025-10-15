@@ -24,18 +24,13 @@ function ProjectsPageSkeleton() {
   );
 }
 
-export function ProjectSearch({ projects }: { projects: Project[] }) {
+export function ProjectSearch({ projects, loading }: { projects: Project[], loading: boolean }) {
   const [filteredProjects, setFilteredProjects] = useState<Project[]>(projects);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    // Simulate initial loading if needed, but projects are passed as props
-    const timer = setTimeout(() => {
-        setLoading(false);
-    }, 500);
-    return () => clearTimeout(timer);
-  }, []);
+    setFilteredProjects(projects);
+  }, [projects]);
 
   useEffect(() => {
     const results = projects.filter(project =>
@@ -65,11 +60,12 @@ export function ProjectSearch({ projects }: { projects: Project[] }) {
         <ProjectsPageSkeleton />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
-            ))}
-            {filteredProjects.length === 0 && (
-                <p className="text-center md:col-span-2 lg:col-span-3">No projects found matching your search.</p>
+            {filteredProjects.length > 0 ? (
+              filteredProjects.map((project) => (
+                  <ProjectCard key={project.id} project={project} />
+              ))
+            ) : (
+                <p className="text-center md:col-span-2 lg:col-span-3">No projects found.</p>
             )}
         </div>
       )}

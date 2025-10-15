@@ -1,13 +1,15 @@
 
-import React from "react";
+"use client";
+
+import React, { useState, useEffect } from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, Github, Facebook, Linkedin, Twitter } from "lucide-react";
 import { linkify } from "@/lib/utils";
 import type { Project } from "@/lib/definitions";
-import { doc, getDoc } from "firebase/firestore";
-import { firestore } from "@/firebase/admin-config";
+import { doc, onSnapshot } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
 
 import {
   Carousel,
@@ -20,31 +22,75 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BackToTop } from "@/components/layout/back-to-top";
+import { Skeleton } from "@/components/ui/skeleton";
 
-async function getProjectById(id: string): Promise<Project | undefined> {
-    const docRef = doc(firestore, 'projects', id);
-    const docSnap = await getDoc(docRef);
 
-    if (!docSnap.exists()) {
-        return undefined;
-    }
-
-    return { id: docSnap.id, ...docSnap.data() } as Project;
+function ProjectDetailPageSkeleton() {
+  return (
+    <div className="grid lg:grid-cols-3 gap-12">
+      <div className="lg:col-span-2">
+        <Skeleton className="h-12 w-3/4 mb-4" />
+        <Skeleton className="h-8 w-full mb-8" />
+        <Skeleton className="w-full h-96 mb-8 rounded-lg" />
+        <div className="space-y-4">
+          <Skeleton className="h-6 w-full" />
+          <Skeleton className="h-6 w-full" />
+          <Skeleton className="h-6 w-5/6" />
+        </div>
+      </div>
+      <aside className="lg:col-span-1 space-y-8">
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-40 w-full" />
+        <Skeleton className="h-32 w-full" />
+      </aside>
+    </div>
+  );
 }
 
 
-export default async function ProjectDetailPage({
+export default function ProjectDetailPage({
   params,
 }: {
   params: { id: string };
 }) {
-  const project = await getProjectById(params.id);
+  const [project, setProject] = useState<Project | null>(null);
+  const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
+  
+  useEffect(() => {
+    if (!firestore || !params.id) return;
+    setLoading(true);
+
+    const docRef = doc(firestore, 'projects', params.id);
+    const unsubscribe = onSnapshot(docRef, (docSnap) => {
+      if (docSnap.exists()) {
+        setProject({ id: docSnap.id, ...docSnap.data() } as Project);
+      } else {
+        setProject(null); // Or handle not found case
+      }
+      setLoading(false);
+    }, (error) => {
+      console.error("Error fetching project: ", error);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [firestore, params.id]);
+
+
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-16">
+        <ProjectDetailPageSkeleton />
+      </div>
+    );
+  }
 
   if (!project) {
-    notFound();
+    return notFound();
   }
   
-  const shareUrl = `/projects/${params.id}`;
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
   const shareText = `Check out this project: ${project.title}`;
 
 

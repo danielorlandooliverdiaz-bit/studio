@@ -18,15 +18,18 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { handleGuestbookForm } from "../actions";
+import { handleGuestbookModeration } from "../actions";
+import { useFirestore } from "@/firebase";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters.").max(50, "Name is too long."),
   message: z.string().min(5, "Message must be at least 5 characters.").max(500, "Message is too long."),
 });
 
-export function GuestbookForm({ onEntryAdded }: { onEntryAdded: () => void }) {
+export function GuestbookForm() {
   const { toast } = useToast();
+  const firestore = useFirestore();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -36,19 +39,42 @@ export function GuestbookForm({ onEntryAdded }: { onEntryAdded: () => void }) {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const result = await handleGuestbookForm(values);
-    if (result.success) {
+    if (!firestore) {
+      toast({ variant: "destructive", title: "Error", description: "Database not available." });
+      return;
+    }
+
+    // First, moderate the content
+    const moderationResult = await handleGuestbookModeration(values);
+
+    if (!moderationResult.success) {
+      toast({
+        variant: "destructive",
+        title: "Message Flagged",
+        description: moderationResult.message,
+      });
+      return;
+    }
+
+    // If moderation passes, add the entry to Firestore
+    try {
+      const guestbookCollection = collection(firestore, 'guestbook');
+      await addDoc(guestbookCollection, {
+        ...values,
+        createdAt: serverTimestamp(),
+      });
+      
       toast({
         title: "Message Submitted!",
-        description: "Thank you for signing the guestbook. Your message is being reviewed.",
+        description: "Thank you for signing the guestbook.",
       });
       form.reset();
-      onEntryAdded();
-    } else {
+    } catch (error) {
+      console.error("Error adding guestbook entry:", error);
       toast({
         variant: "destructive",
         title: "Something went wrong",
-        description: result.message,
+        description: "Could not submit your message. Please try again.",
       });
     }
   }

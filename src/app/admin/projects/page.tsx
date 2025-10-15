@@ -5,13 +5,16 @@ import { ProjectsDataTable } from "./_components/projects-data-table";
 import { useEffect, useState } from "react";
 import type { Project } from "@/lib/definitions";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
-import { firestore } from "@/firebase/client-config";
+import { useFirestore } from "@/firebase";
 
 export default function AdminProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
 
   useEffect(() => {
+    if (!firestore) return;
+
     setLoading(true);
     const projectsCollection = collection(firestore, 'projects');
     const q = query(projectsCollection, orderBy("order", "asc"));
@@ -29,7 +32,7 @@ export default function AdminProjectsPage() {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [firestore]);
 
   return (
     <div>

@@ -25,8 +25,10 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { createProject, updateProject } from "../actions";
 import React from "react";
+import { useFirestore } from "@/firebase";
+import { addDoc, collection, doc, getCountFromServer, serverTimestamp, setDoc } from "firebase/firestore";
+import { revalidateProjectPaths } from "../actions";
 
 const formSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -47,6 +49,7 @@ interface ProjectDialogProps {
 
 export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps) {
   const { toast } = useToast();
+  const firestore = useFirestore();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -69,7 +72,7 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
             longDescription: project?.longDescription || "",
             techStack: project?.techStack.join(", ") || "",
             imageUrl: project?.imageUrl || "",
-            imageUrls: project?.imageUrls.join(", ") || "",
+            imageUrls: project?.imageUrls?.join(", ") || "",
             liveDemoUrl: project?.liveDemoUrl || "",
             repoUrl: project?.repoUrl || "",
         });
@@ -77,14 +80,36 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
   }, [project, form, isOpen]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    const action = project ? updateProject.bind(null, project.id) : createProject;
-    const result = await action(values);
+    if (!firestore) return;
+    
+    const { techStack, imageUrls, ...rest } = values;
+    const dataToSave = {
+        ...rest,
+        techStack: techStack.split(',').map(t => t.trim()),
+        imageUrls: imageUrls ? imageUrls.split(',').map(t => t.trim()) : [],
+    }
 
-    if (result.success) {
-      toast({ title: `Project ${project ? "updated" : "created"} successfully` });
-      setIsOpen(false);
-    } else {
-      toast({ variant: "destructive", title: "Error", description: result.message });
+    try {
+        if (project) {
+            const projectRef = doc(firestore, 'projects', project.id);
+            await setDoc(projectRef, dataToSave, { merge: true });
+        } else {
+            const projectsCollection = collection(firestore, 'projects');
+            const snapshot = await getCountFromServer(projectsCollection);
+            const order = snapshot.data().count + 1;
+            await addDoc(projectsCollection, {
+                ...dataToSave,
+                createdAt: serverTimestamp(),
+                order: order
+            });
+        }
+
+        await revalidateProjectPaths(project?.id);
+        toast({ title: `Project ${project ? "updated" : "created"} successfully` });
+        setIsOpen(false);
+    } catch(error) {
+        console.error("Error saving project: ", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to save project." });
     }
   };
 

@@ -25,13 +25,16 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { deleteProject } from "../actions";
 import { ProjectDialog } from "./project-dialog";
+import { useFirestore } from "@/firebase";
+import { doc, deleteDoc } from "firebase/firestore";
+import { revalidateProjectPaths } from "../actions";
 
 export function ProjectsDataTable({ data }: { data: Project[] }) {
   const [isProjectDialogOpen, setIsProjectDialogOpen] = React.useState(false);
   const [selectedProject, setSelectedProject] = React.useState<Project | null>(null);
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const handleEdit = (project: Project) => {
     setSelectedProject(project);
@@ -44,11 +47,14 @@ export function ProjectsDataTable({ data }: { data: Project[] }) {
   };
 
   const handleDelete = async (id: string) => {
-    const result = await deleteProject(id);
-    if (result.success) {
+    if (!firestore) return;
+    try {
+      await deleteDoc(doc(firestore, 'projects', id));
+      await revalidateProjectPaths();
       toast({ title: "Project deleted successfully" });
-    } else {
-      toast({ variant: "destructive", title: "Error", description: result.message });
+    } catch (error) {
+      console.error("Error deleting project:", error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to delete project" });
     }
   };
 

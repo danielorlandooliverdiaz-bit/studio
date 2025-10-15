@@ -1,5 +1,7 @@
 
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,67 +9,102 @@ import { Facebook, Linkedin, Twitter, ArrowLeft, ArrowRight } from "lucide-react
 import { format } from "date-fns";
 import { linkify } from "@/lib/utils";
 import type { BlogArticle } from "@/lib/definitions";
-import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from "firebase/firestore";
-import { firestore } from "@/firebase/admin-config";
+import { collection, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, where } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { BlogListItem } from "@/components/BlogListItem";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { resumeData } from "@/lib/resume-data";
+import { Skeleton } from "@/components/ui/skeleton";
 
-async function getBlogArticleBySlug(slug: string): Promise<BlogArticle | undefined> {
-    const docRef = doc(firestore, 'blog', slug);
-    const docSnap = await getDoc(docRef);
 
-    if (!docSnap.exists()) {
-        return undefined;
-    }
-
-    return docSnap.data() as BlogArticle;
-}
-
-async function getRelatedAndNavigationArticles(currentSlug: string, publishedAt: string) {
-    const articlesCollection = collection(firestore, 'blog');
-    
-    // Related: 2 other articles, not the current one
-    const relatedQuery = query(articlesCollection, where("slug", "!=", currentSlug), limit(2));
-
-    // Prev: 1 article published before current one
-    const prevQuery = query(articlesCollection, where("publishedAt", "<", publishedAt), orderBy("publishedAt", "desc"), limit(1));
-    
-    // Next: 1 article published after current one
-    const nextQuery = query(articlesCollection, where("publishedAt", ">", publishedAt), orderBy("publishedAt", "asc"), limit(1));
-
-    const [relatedSnap, prevSnap, nextSnap] = await Promise.all([
-        getDocs(relatedQuery),
-        getDocs(prevQuery),
-        getDocs(nextQuery)
-    ]);
-
-    const related = relatedSnap.docs.map(doc => doc.data() as BlogArticle);
-    const prevArticle = prevSnap.empty ? null : prevSnap.docs[0].data() as BlogArticle;
-    const nextArticle = nextSnap.empty ? null : nextSnap.docs[0].data() as BlogArticle;
-
-    return { related, prevArticle, nextArticle };
+function BlogArticlePageSkeleton() {
+  return (
+    <div className="max-w-3xl mx-auto">
+        <header className="mb-8">
+            <Skeleton className="h-12 w-full mb-4" />
+            <Skeleton className="h-8 w-3/4" />
+        </header>
+        <Skeleton className="h-96 w-full rounded-xl mb-8" />
+        <div className="space-y-4">
+            <Skeleton className="h-6 w-full" />
+            <Skeleton className="h-6 w-full" />
+            <Skeleton className="h-6 w-5/6" />
+        </div>
+    </div>
+  )
 }
 
 
-export default async function BlogArticlePage({
+export default function BlogArticlePage({
   params,
 }: {
   params: { slug: string };
 }) {
   const { slug } = params;
-  const article = await getBlogArticleBySlug(slug);
+  const [article, setArticle] = useState<BlogArticle | null>(null);
+  const [related, setRelated] = useState<BlogArticle[]>([]);
+  const [prevArticle, setPrevArticle] = useState<BlogArticle | null>(null);
+  const [nextArticle, setNextArticle] = useState<BlogArticle | null>(null);
+  const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
 
-  if (!article) {
-    notFound();
+
+  useEffect(() => {
+    if (!firestore || !slug) return;
+    setLoading(true);
+
+    const docRef = doc(firestore, 'blog', slug as string);
+    const unsubscribe = onSnapshot(docRef, (docSnap) => {
+        if (docSnap.exists()) {
+            const articleData = docSnap.data() as BlogArticle;
+            setArticle(articleData);
+            
+            // Fetch related and navigation articles after getting the main article
+            const articlesCollection = collection(firestore, 'blog');
+            
+            const relatedQuery = query(articlesCollection, where("slug", "!=", slug), limit(2));
+            const prevQuery = query(articlesCollection, where("publishedAt", "<", articleData.publishedAt), orderBy("publishedAt", "desc"), limit(1));
+            const nextQuery = query(articlesCollection, where("publishedAt", ">", articleData.publishedAt), orderBy("publishedAt", "asc"), limit(1));
+
+            Promise.all([
+                getDocs(relatedQuery),
+                getDocs(prevQuery),
+                getDocs(nextQuery)
+            ]).then(([relatedSnap, prevSnap, nextSnap]) => {
+                setRelated(relatedSnap.docs.map(doc => doc.data() as BlogArticle));
+                setPrevArticle(prevSnap.empty ? null : prevSnap.docs[0].data() as BlogArticle);
+                setNextArticle(nextSnap.empty ? null : nextSnap.docs[0].data() as BlogArticle);
+            });
+
+        } else {
+            notFound();
+        }
+        setLoading(false);
+    }, (error) => {
+      console.error("Error fetching article: ", error);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [firestore, slug]);
+
+
+  if (loading) {
+    return (
+        <div className="container mx-auto px-4 py-16">
+            <BlogArticlePageSkeleton />
+        </div>
+    )
   }
 
-  const { related, prevArticle, nextArticle } = await getRelatedAndNavigationArticles(slug, article.publishedAt);
+  if (!article) {
+    return notFound();
+  }
   
-  const shareUrl = `/blog/${slug}`;
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
   const shareText = `Check out this article: ${article.title}`;
 
   return (

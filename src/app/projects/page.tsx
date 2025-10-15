@@ -1,25 +1,42 @@
 
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import type { Project } from "@/lib/definitions";
-import { getDocs, collection, query, orderBy } from "firebase/firestore";
-import { firestore } from "@/firebase/admin-config";
+import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
 import { ProjectSearch } from "./_components/project-search";
 
-async function getProjects(): Promise<Project[]> {
-  const projectsCollection = collection(firestore, 'projects');
-  const q = query(projectsCollection, orderBy("order", "asc"));
-  const snapshot = await getDocs(q);
-  if (snapshot.empty) {
-    return [];
-  }
-  return snapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data()
-  })) as Project[];
-}
+export default function ProjectsPage() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
 
-export default async function ProjectsPage() {
-  const projects = await getProjects();
+  useEffect(() => {
+    if (!firestore) return;
+    setLoading(true);
+    const projectsCollection = collection(firestore, 'projects');
+    const q = query(projectsCollection, orderBy("order", "asc"));
+    
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      if (snapshot.empty) {
+        setProjects([]);
+      } else {
+        const data = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        })) as Project[];
+        setProjects(data);
+      }
+      setLoading(false);
+    }, (error) => {
+      console.error("Error fetching projects:", error);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [firestore]);
+
 
   return (
     <div className="container mx-auto px-4 py-16">
@@ -33,7 +50,7 @@ export default async function ProjectsPage() {
         </p>
       </div>
 
-      <ProjectSearch projects={projects} />
+      <ProjectSearch projects={projects} loading={loading} />
     </div>
   );
 }

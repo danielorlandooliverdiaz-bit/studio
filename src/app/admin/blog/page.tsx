@@ -5,13 +5,15 @@ import { BlogDataTable } from "./_components/blog-data-table";
 import { useEffect, useState } from "react";
 import type { BlogArticle } from "@/lib/definitions";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
-import { firestore } from "@/firebase/client-config";
+import { useFirestore } from "@/firebase";
 
 export default function AdminBlogPage() {
   const [articles, setArticles] = useState<BlogArticle[]>([]);
   const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
 
   useEffect(() => {
+    if (!firestore) return;
     setLoading(true);
     const blogCollection = collection(firestore, 'blog');
     const q = query(blogCollection, orderBy("publishedAt", "desc"));
@@ -29,7 +31,7 @@ export default function AdminBlogPage() {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [firestore]);
 
 
   return (

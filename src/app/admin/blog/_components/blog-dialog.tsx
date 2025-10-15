@@ -25,8 +25,10 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { createBlogArticle, updateBlogArticle } from "../actions";
 import React from "react";
+import { doc, setDoc } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
+import { revalidateBlogPaths } from "../actions";
 
 const formSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -44,6 +46,7 @@ interface BlogDialogProps {
 
 export function BlogDialog({ isOpen, setIsOpen, article }: BlogDialogProps) {
   const { toast } = useToast();
+  const firestore = useFirestore();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -68,15 +71,30 @@ export function BlogDialog({ isOpen, setIsOpen, article }: BlogDialogProps) {
   }, [article, form, isOpen]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    const result = article
-      ? await updateBlogArticle(article.slug, values)
-      : await createBlogArticle(values);
+    if (!firestore) return;
 
-    if (result.success) {
+    try {
+      const slug = article ? article.slug : values.slug;
+      const articleRef = doc(firestore, "blog", slug);
+      const data: Omit<BlogArticle, 'slug'> & { slug?: string } = {
+          ...values,
+          publishedAt: article?.publishedAt || new Date().toISOString()
+      };
+      
+      if (article) {
+        delete data.slug; // slug cannot be changed
+        await setDoc(articleRef, data, { merge: true });
+      } else {
+        await setDoc(articleRef, data);
+      }
+      
+      await revalidateBlogPaths(slug);
+
       toast({ title: `Article ${article ? "updated" : "created"} successfully` });
       setIsOpen(false);
-    } else {
-      toast({ variant: "destructive", title: "Error", description: result.message });
+    } catch(error) {
+        console.error("Error saving article: ", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to save article." });
     }
   };
 

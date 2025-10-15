@@ -5,8 +5,8 @@ import React, { useEffect, useState } from "react";
 import type { BlogArticle } from "@/lib/definitions";
 import { BlogListItem } from "@/components/BlogListItem";
 import { Skeleton } from "@/components/ui/skeleton";
-import { collection, getDocs, orderBy, query } from "firebase/firestore";
-import { firestore } from "@/firebase/client-config";
+import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
 
 function BlogPageSkeleton() {
   return (
@@ -27,23 +27,26 @@ function BlogPageSkeleton() {
 export default function BlogPage() {
   const [articles, setArticles] = useState<BlogArticle[]>([]);
   const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
 
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      const blogCollection = collection(firestore, 'blog');
-      const q = query(blogCollection, orderBy("publishedAt", "desc"));
-      const snapshot = await getDocs(q);
-
+    if (!firestore) return;
+    setLoading(true);
+    const blogCollection = collection(firestore, 'blog');
+    const q = query(blogCollection, orderBy("publishedAt", "desc"));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
       if (!snapshot.empty) {
         const data = snapshot.docs.map(doc => doc.data() as BlogArticle);
         setArticles(data);
       }
-      
       setLoading(false);
-    };
-    fetchData();
-  }, []);
+    }, (error) => {
+      console.error("Error fetching blog articles:", error);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [firestore]);
 
   return (
     <div className="container mx-auto px-4 py-16">
